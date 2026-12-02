@@ -1802,12 +1802,14 @@ function applyOut(t){
     var cut=false,short=false;
     if(h<0){ h=0; short=true; }
     if(h>cap+0.001){ h=cap; cut=true; }
-    h=r1(Math.round(h*4)/4);
+    var qh=r1(Math.round(h*4)/4), rounded=(Math.abs(qh-h)>0.001);
+    h=qh;
     r.plan=h; r.planIn=inT;
     delete r.planSrc;
     S.days[k]=r; save(); paintSheet(); renderAll();
     if(short) toast('소정근무보다 짧아 계획 0시간으로 맞췄어요');
     else if(cut) toast('퇴근 '+t+'은 '+S.workEnd+' 한도를 넘어 '+hm(h)+'으로 맞췄어요');
+    else if(rounded) toast('계획은 15분 단위라 퇴근이 '+outFor(inT,h,exclOf(k)).out+'로 맞춰졌어요');
     return;
   }
   r.mode='time'; r.in=inT; r.out=t;
