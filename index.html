@@ -502,7 +502,7 @@ var DEFAULTS={
   weekBase:null,     // null이면 goal/4 자동
   maxDaily:6,        // 하루 계획 상한 (근무 가능 시간대가 더 짧으면 그쪽 기준)
   threshold:12,      // 월 수당 기준
-  thFix:0,           // 옛 저장본의 수당 기준(14시간)을 12시간으로 한 번만 옮겼는지
+  mig1202:0,         // 2026-12-02 기본값 정리(수당 기준 14→12, 보유 연차 0→76)를 한 번만 적용했는지
   dayHours:8,        // 소정근무
   lunch:1,           // 점심
   defaultIn:'08:00', // 기본 출근 시각
@@ -612,7 +612,7 @@ function sanitize(o){
     if(isNum(o[k])) out[k]=o[k];
   });
   if(isNum(o.annH)&&o.annH>=0) out.annH=r1(o.annH);
-  if(o.thFix===1) out.thFix=1;
+  if(o.mig1202===1) out.mig1202=1;
   if(o.weekBase===null||isNum(o.weekBase)) out.weekBase=o.weekBase;
   ['defaultIn','defaultOut','workStart','workEnd'].forEach(function(k){
     if(typeof o[k]==='string'&&/^\d{2}:\d{2}$/.test(o[k])) out[k]=o[k];
@@ -700,10 +700,11 @@ function migrate(){
     });
     S.seed2=1; dirty=true;
   }
-  /* 수당 기준 기본값 14→12: 옛 저장본이 옛 기본값 그대로면 한 번만 12로 옮긴다 */
-  if(S.thFix!==1){
+  /* 2026-12-02 기본값 정리: 옛 기본값 그대로인 기기만 한 번 12시간·76시간으로 옮긴다 */
+  if(S.mig1202!==1){
     if(S.threshold===14) S.threshold=12;
-    S.thFix=1; dirty=true;
+    if(S.annH===0) S.annH=76;
+    S.mig1202=1; dirty=true;
   }
   /* 3차: 12/1은 그 날 기록을 그대로 두고 hourlyLeave만 없을 때 5시간을 붙인다 */
   if(S.seed3!==1){
