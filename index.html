@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F6F8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="근태 캘린더">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="출퇴근 시각과 잔업 시간을 기록하고, 주별 목표 이월과 14시간 초과 수당을 자동으로 계산하는 달력">
+<title>근태 캘린더</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%232E5BD7'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='9' stroke-linejoin='round'%3E%3Crect x='40' y='48' width='100' height='88' rx='14'/%3E%3Cpath d='M40 74h100'/%3E%3Cpath d='M62 32v24M118 32v24' stroke-linecap='round'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='60' cy='92' r='7'/%3E%3Ccircle cx='90' cy='92' r='7'/%3E%3Ccircle cx='120' cy='92' r='7'/%3E%3Ccircle cx='60' cy='116' r='7'/%3E%3Ccircle cx='90' cy='116' r='7'/%3E%3C/g%3E%3Ccircle cx='120' cy='116' r='9' fill='%23FFD678'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAHmUlEQVR4nO3d/W8URRzH8bmmf4220GtrHyRGgqD4GNDwqKY8+meQ4p8hT1WJBIJAfIgg+Ei0D5Rebav/zvnDcc31rru3Oze7M/PZ9yvZhPRud2ZnP/12ZrtcayYQr372X9N3H2Dv7y9eqvnugzHGeOvE7MV/CbCwxSsve8lWqY0S4moqM9yFN0SI0anocBd2cIKMNEUF2/lBZy9uEWRktnhlxGkGh1wejDAjL9eZcfLdQZDhgotqPXCFJsxwxUWWBvqOmL1AmOHe4lX7Sm214+yFTYKMwi1eHc2dz9xTDsKMsthkLVegCTPKljdzmUv6DGGGR0sZpx9O70MDvmVK/cyFDaozvFu6uqdvXvtWaMKMUGTJYmriZ84TZoRn6VpypWYODSmJgaY6I1Rp2dy1dM+c/4cwI3hL1/b25JcpB6T0BJrqjFjsllUqNKTsCDTVGbHpzuzwjleb5Blx2xFo4ozYbU85ps+tk2dEqTO7LAohhUBDSs0YY6bPNZhuIHrL1+s1KjSkDPd/i56la2Pb/545v+6tH0VRP780rSnH2WpMOZaujyW+NnNuvbR+FEX9/PpZvlGvDVUlzNA3fbbRHGr9OkV/S6texrSrm/9+cn6DbSwKIYVAQwqBhpThpu8eBER9LNTPzxhjhqtxmlmpj4X6+RkzXIFzzE59LNTPzzCHhhgCDSkEGlJYFO6gPhbq50eFhhgCDSm1qTOrMj+Hlm9M+O5CtKbPPvfdBSdqU3NxB3p5gRC7Nn0m3nBH/fgoYS5Ga1z9X1+brTY19yy6Cr28MOm7C5UxfWbVdxdyGfL/PZVvI8zlWl6Y9H7N82xR3eVYIcxexDTuUQUa6CeaRWFMVUJRa/z956DfFkWFXll4xXcXYOK4DnLPQ0/NPfPdheisfJkjqIHnJYoKnRVhtqM0bsEHOmv1ULooPmQdv1zV3IMIFoX9Tc2tBNDP+LfWOGbhv69JW/AVGsiDQEMKgYYUiQ+aUTiHmIQ83iL/p1DhHGIS7nhr/GJF4RxiEvB4M4eGFAINKQQaUiQWhc++mvbdhYoJNzNUaEgh0JBCoCFF4z40yhVwZiQWhShbuJlhygEpEg8noVwhZ4YKDSnDvjvgwuSni767IGP161nfXRiIyKJQ4RxiEu54M+WAFI370ArnEJOAx5sKDSkEGlIqsyhcvbmv52uTn/xVRGcq0G64mZG4bZdmtwvb/VoRAatau6GQnnKkXVyb99Fu+GQDnfeiubrIVWs3NLKBRjUNNZtNE/KWRfc+ttVn9ea+gfqq0G4WvjORtlGhIYVAQwqBhhQCDSkSf5Kie5+Jj59aDIV5sZ99XzXazcJ3JpI3KjSkyAY6b9WyrXJVbzc0QwH8lHA949jeJk5nu2gTp5867XPU7WbhOxMpm/zDSe2L/Pyb1xJfo10dlXl8dOL0nyX0oyrthpsZ2Tk0qolAQ4rEJycpnENMQh5vKjSkVGZRCJfCHW8+lwP5BTze8vehq2rt0sOer41/fthDT8pFoMXsFuTu15SDXZlAr916vedr46f+kGk3LchJ71UMtvyicO3W/pTXWmEbP/W74/6U2+7apUeW+z0045+/ZbFnuJmRvm2XFiqb94XeLoQDnTcsrsJVdru21dnV/qGRDTSqSfJ5aNuqt3Zr/0B9LbtdV9V17dIjpeehw53gZ+fyHHyNh+/rkKd9331NxsNJBR4rhnZt2vfd1zTMoSGFQEOKZKDrJ38rdT9f7dYvv2m1X1HHCQGLwkKOE0u7tu377m8yyQptjDH1k78W+v5Q2q1fPuR1/9DIBtqY7GFxFWbf7aICD/jXT7RC07h9IPG1IpTZbn3+kGnMP7baz0rAmanM46NFhjeEdtvhzBJs6yBHQGJR2Lh9wNRP/OK7G0Gozx80xhjTmH+S+FrSNW/cfiNjK+FmpjZ2/Em4vXsh60ATansqYyy1KMxeYdBJadwknuXopHRxQhR6XqKo0GOB/5irihiuQwR/kqK1jZ3oXeSgPK3x95+DfpvGfWgUL5KcRDHlaBs7TpX2IaZxjyrQxsQ1uApiG+/a3mOPI/lh0mv9zsH+b4KV2ILcFs2icNeF4vH8zy+gv9a4+r++Nltt77Gfo63Q3dbv6D6jUDSV4iAVaCC6RSGQhvvQkCLx+CjQJvdwEqqNOTSkEGhIIdCQwqIQUoY27h6u+e4E4MLG3cO11scYUKQhgjk0pBBoSNmeP+/56CcmHojWxrdv14yhQkMMgYaU7UC3SzYQm87s7vj0USbRiN3Oj9NtEmnEbcccevPeO0w7EJXuzLIohJSeQFOlEYvdskqFhpTEajz64Y+sEBGszXvv7prdxAqdtAPgW1o2mXJASt8qPHqUqQfCsXk/febQt0L3OwBQlixZzBzW0aM/UKnhzeb99zJllTk0pOSaToxQpeHBVsbqbEzOCp3nwIALeTOXe8pBqFEWm6wNFM6Ro98zBYFzW/fft87lwNV25AihhjtbD+zDbIyDuxyDdgBoc5Elp2GkWsOGy6Lo9D401Rp5uc5MYQEcOfId1RqJth58UEj2Cq+oBBudigpyW6lTBMJdTUWHuJO3OS/h1lZmiDsFs4gj4HHzFeBu/wO5xRSCq22Y0QAAAABJRU5ErkJggg==">
+<style>
+  :root{
+    --bg:#F5F6F8; --card:#FFFFFF; --ink:#1B2026; --ink2:#4E5661; --mut:#8B939D;
+    --line:#E9ECF0; --line2:#F0F2F5;
+    --pt:#2E5BD7; --pt-2:#4A72E0; --pt-soft:#EDF2FE;
+    --neg:#CE4B3F; --neg-soft:#FCEDEB;
+    --ok:#2C7A5B; --ok-soft:#EAF5EF;
+    --warn:#B4761A; --warn-soft:#FDF4E3;
+    --r:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{max-width:100%;overflow-x:hidden}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    font-size:15px;line-height:1.45;letter-spacing:-.2px;
+    -webkit-text-size-adjust:100%;
+    font-variant-numeric:tabular-nums;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(46px + env(safe-area-inset-bottom));
+        min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+  button{font-family:inherit;font-size:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;letter-spacing:inherit}
+  input,select{font-family:inherit;color:inherit;letter-spacing:inherit}
+
+  /* ---------- top ---------- */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 10px}
+  .top h1{font-size:17px;font-weight:800;margin:0;letter-spacing:-.5px;white-space:nowrap}
+  .topright{display:flex;align-items:center;gap:6px}
+  .mnav{display:flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px}
+  .mnav button{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--ink2)}
+  .mnav button:active{background:var(--line2)}
+  .mnav .lbl{min-width:84px;text-align:center;font-size:12.5px;font-weight:700;white-space:nowrap}
+  .gear{width:32px;height:32px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink2);
+        font-size:14px;line-height:1;display:grid;place-items:center}
+  .gear:active{background:var(--line2)}
+
+  /* ---------- card ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 10px;margin-bottom:12px}
+  .card.calcard{display:flex;flex-direction:column;margin-bottom:12px}
+  .card h2{font-size:12.5px;font-weight:800;color:var(--mut);margin:0 0 8px;letter-spacing:-.1px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .card h2 .r{font-weight:700;color:var(--ink2);font-size:11.5px}
+
+  /* ---------- summary ---------- */
+  .sum-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+  .sum-k{font-size:12.5px;color:var(--ink2);font-weight:600}
+  .sum-v{font-size:24px;font-weight:800;letter-spacing:-1px;line-height:1.15}
+  .sum-v b{font-weight:800;letter-spacing:-.8px}
+  .sum-v span{font-size:12.5px;font-weight:700;color:var(--mut);margin:0 3px 0 1px;letter-spacing:0}
+  .sum-v.neg{color:var(--neg)}
+  .barbox{position:relative;margin:7px 0 5px;padding-top:2px}
+  .bar{height:9px;border-radius:6px;background:var(--line2);overflow:hidden;position:relative}
+  .bar>i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--pt-2),var(--pt));transition:width .25s ease}
+  .bar>i.neg{background:var(--neg)}
+  .tick{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06);display:none}
+  .bar-sub{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mut)}
+  .metrics{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px;border-top:1px solid var(--line2);padding-top:6px}
+  .metrics div{display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+  .metrics span{font-size:11px;color:var(--mut);white-space:nowrap}
+  .metrics b{font-size:14px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .metrics b.neg{color:var(--neg)}
+  .metrics b.ok{color:var(--ok)}
+
+  /* ---------- 잔여 연차 · 계획대로 예상 ---------- */
+  .sumright{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+  .annchip{font-size:10.5px;font-weight:800;color:var(--ok);background:var(--ok-soft);
+           padding:4px 8px;border-radius:999px;white-space:nowrap;letter-spacing:-.2px}
+  .annchip.low{color:var(--warn);background:var(--warn-soft)}
+  .annchip.out{color:var(--neg);background:var(--neg-soft)}
+  .forecast{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;
+            margin-top:5px;padding-top:5px;border-top:1px solid var(--line2)}
+  .forecast .fk2{font-size:11px;font-weight:700;color:var(--ink2);white-space:nowrap;padding-bottom:2px}
+  .forecast .fv{font-size:13.5px;font-weight:800;color:var(--pt);letter-spacing:-.4px;white-space:nowrap}
+  .forecast .fv i{font-style:normal;color:var(--mut);font-weight:700;letter-spacing:-.2px}
+  .cell .v .hl{font-style:normal;font-size:7.5px;font-weight:800;color:var(--ok);margin-left:1px;letter-spacing:-.2px;vertical-align:.5px}
+  .cell .p.hl{color:var(--ok);font-weight:800}
+  /* 날짜 시트: 시간연차 */
+  .chips.hlchips{margin-top:5px;gap:5px;padding-bottom:1px}
+  .chips.hlchips button{padding:7px 8px;font-size:11.5px;letter-spacing:-.4px}
+
+  /* ---------- pill · button ---------- */
+  .pill{font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--pt-soft);color:var(--pt);white-space:nowrap}
+  .pill.gray{background:var(--line2);color:var(--mut)}
+  .pill.ok{background:var(--ok-soft);color:var(--ok)}
+  .pill.neg{background:var(--neg-soft);color:var(--neg)}
+  .btn{flex:1;padding:11px 12px;border-radius:11px;font-size:13.5px;font-weight:800;text-align:center;border:1px solid var(--line);background:#fff;color:var(--ink2)}
+  .btn.pt{background:var(--pt);border-color:var(--pt);color:#fff}
+  .btn:active{opacity:.82}
+
+  /* ---------- calendar ---------- */
+  .dow{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:7px}
+  .dow span{text-align:center;font-size:10.5px;font-weight:700;color:var(--mut);padding:2px 0}
+  .dow span.sun{color:#C9716A}
+  .dow span.sat{color:#5B7CB5}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .cell{position:relative;min-height:62px;border-radius:12px;background:#FAFBFD;border:1px solid #F1F3F7;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 1px 3px;gap:2px;text-align:center;overflow:hidden}
+  .cell.empty{background:transparent;border-color:transparent;pointer-events:none}
+  .cell .n{font-size:13px;font-weight:700;color:#39414B;line-height:1.2}
+  .cell.sun .n{color:#C9716A}
+  .cell.sat .n{color:#6C86B8}
+  .cell.past .n{color:#9AA1AA}
+  .cell .v{font-size:10.5px;font-weight:800;line-height:1.3;white-space:nowrap;letter-spacing:-.4px}
+  .cell .v.leave.long{font-size:8.5px;letter-spacing:-.5px}
+  .cell .v.pos{color:var(--pt)}
+  .cell .v.neg{color:var(--neg)}
+  .cell .v.zero{color:#9AA1AA}
+  .cell .v.leave{color:var(--ok)}
+  .cell .p.over{color:var(--neg);font-size:9px}
+  .cell .p.dday{color:#A25E16}
+  .cell.limit::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--neg);opacity:.9}
+  .cell .p{font-size:9.5px;font-weight:700;color:#AEB8C6;white-space:nowrap;letter-spacing:-.3px}
+  .cell .p.long{font-size:8.5px;letter-spacing:-.5px}
+  .cell .v.sm{font-size:9.5px;letter-spacing:-.5px}
+  .cell.has{border-color:#DCE6FA;background:#F6F9FF}
+  .cell.today{background:var(--pt-soft);border-color:var(--pt)}
+  .cell.today .n{color:var(--pt)}
+  .cell.sel{outline:2px solid var(--pt);outline-offset:-2px}
+  .legend{display:flex;gap:9px;flex-wrap:wrap;margin-top:5px;font-size:10px;color:var(--mut)}
+  .legend i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:1px}
+  .legend .a{background:var(--pt)} .legend .b{background:#C6CFDC} .legend .c{background:var(--neg)}
+  .legend .d{background:var(--neg);opacity:.75}
+  .chips.leave{flex-wrap:wrap;margin-top:6px;margin-bottom:2px}
+  .chips.leave button{flex:1 1 0;min-width:0;text-align:center;padding:8px 5px;font-size:11.5px;letter-spacing:-.4px}
+  .chips.leave button.sel{border-color:var(--pt);background:var(--pt-soft);color:var(--pt)}
+
+  /* ---------- 실입력 · 계획 세우기 모드 ---------- */
+  .modeseg{display:flex;gap:3px;background:#EEF1F6;border:1px solid #E7EAF0;border-radius:10px;padding:3px;margin:0 0 7px}
+  .modeseg button{flex:1;display:flex;align-items:center;justify-content:center;padding:5px 0;border-radius:8px;
+        font-size:12px;font-weight:800;color:var(--mut);letter-spacing:-.3px;line-height:1.25}
+  .modeseg button.on{background:var(--pt);color:#fff;box-shadow:0 1px 4px rgba(46,91,215,.32)}
+  .modeseg button:active{opacity:.86}
+  .planbar{margin-top:7px;padding-top:7px;border-top:1px solid var(--line2);display:flex;align-items:center;gap:8px}
+  .planbar .pbleft{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .planbar .pbsum{font-size:11.5px;font-weight:800;color:var(--pt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .planbar .pbneed{font-size:11px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .planbar .pbacts{display:flex;gap:6px;flex:0 0 auto}
+  .pbtn{flex:0 0 auto;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:#fff;
+        font-size:12px;font-weight:800;color:var(--ink2);white-space:nowrap}
+  .pbtn.pt{flex:1;background:var(--pt);border-color:var(--pt);color:#fff}
+  .pbtn:active{opacity:.86}
+  .cell.psel{border-color:var(--pt);background:var(--pt-soft);box-shadow:inset 0 0 0 1px var(--pt)}
+  .cell.psel .n{color:var(--pt)}
+  .cell .ck{position:absolute;top:3px;right:3px;width:13px;height:13px;border-radius:50%;background:var(--pt);color:#fff;
+        font-size:8.5px;line-height:13px;text-align:center;font-weight:800;letter-spacing:0}
+  .cell.psel.limit::after{display:none}
+  .grid.plan .cell.today:not(.psel){border-color:#C9D6F5;background:#F7FAFF}
+  .cell.psel .em{right:11px}
+  .cell .p.sel{color:var(--pt);font-weight:800}
+  .cell .p.fit{color:var(--pt);font-weight:800}
+  .cell .p b{font-weight:800;color:var(--pt)}
+
+  /* ---------- settings sheet ---------- */
+  .setbody{padding:0 2px}
+  #setPanel{display:flex;flex-direction:column;overflow:hidden}
+  #setPanel .setbody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .frow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)}
+  .frow:last-of-type{border-bottom:0}
+  .frow label{font-size:12.5px;color:var(--ink2);font-weight:600}
+  .frow label small{display:block;font-size:10.5px;color:var(--mut);font-weight:500;margin-top:2px}
+  .frow input[type=number],.frow input[type=time]{width:96px;text-align:right;font-weight:800;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#fff}
+  .frow input[type=time]{width:106px;font-size:13.5px;padding:7px 4px;text-align:center}
+  .frow .pair{display:flex;gap:6px;align-items:center}
+  .frow .pair input[type=time]{width:96px;font-size:13px;padding:7px 2px}
+  .frow input[type=number]{-moz-appearance:textfield}
+  .frow input[type=number]::-webkit-outer-spin-button,.frow input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .wdrow{display:flex;gap:5px;padding:8px 0 3px;flex-wrap:wrap}
+  .wdrow button{flex:1;min-width:34px;padding:8px 0;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:800;color:var(--mut)}
+  .wdrow button.on{background:var(--pt);border-color:var(--pt);color:#fff}
+  .mini{font-size:11.5px;font-weight:800;color:var(--pt);padding:7px 10px;border-radius:9px;background:var(--pt-soft);white-space:nowrap}
+  .backs{display:flex;gap:8px;margin-top:9px}
+  .backs .btn{font-size:12.5px;padding:10px}
+  .danger{color:var(--neg);border-color:#F1D9D6}
+  .fine{font-size:10.5px;color:var(--mut);line-height:1.6;margin-top:8px}
+
+  /* ---------- sheet ---------- */
+  .sheet{position:fixed;inset:0;background:rgba(24,29,38,.34);z-index:60;display:none;align-items:flex-end}
+  .sheet.on{display:flex}
+  .panel{width:100%;max-width:520px;margin:0 auto;background:#fff;border-radius:20px 20px 0 0;
+         padding:8px 16px calc(70px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .grab{width:38px;height:4px;border-radius:3px;background:#DFE3E9;margin:2px auto 6px}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .sheet-head h3{margin:0;font-size:15px;font-weight:800;letter-spacing:-.4px}
+  .sheet-head .donebtn{font-size:12.5px;font-weight:800;color:var(--pt);background:var(--pt-soft);padding:8px 13px;border-radius:10px}
+  .sheet-head .x{width:32px;height:32px;border-radius:50%;background:var(--line2);color: var(--ink2);font-size:18px;line-height:1;display:grid;place-items:center}
+  .segs{display:flex;gap:6px;background:var(--line2);padding:3px;border-radius:11px;margin-bottom:12px}
+  .segs button{flex:1;padding:9px 0;border-radius:9px;font-size:12.5px;font-weight:800;color:var(--mut)}
+  .segs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,25,35,.08)}
+  .times{display:flex;align-items:flex-end;gap:8px}
+  .times label{flex:1;font-size:11px;font-weight:700;color:var(--mut);display:block}
+  .times input{width:100%;margin-top:5px;padding:11px 10px;border:1px solid var(--line);border-radius:11px;background:#fff;font-size:16px;font-weight:800;text-align:center}
+  .times .arw{color:var(--mut);font-size:14px;padding-bottom:14px}
+  .chips{display:flex;gap:6px;margin-top:6px;overflow-x:auto;padding-bottom:2px}
+  .chips button{flex:0 0 auto;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:800;color:var(--ink2)}
+  .chips button.on{border-color:var(--pt);background:var(--pt-soft);color:var(--pt)}
+  .otline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:11px 12px;border-radius:12px;background:#FAFBFC;border:1px solid var(--line2)}
+  .otline .k{font-size:12.5px;font-weight:800;color:var(--ink2)}
+  .stepper{display:flex;align-items:center;gap:10px}
+  .stepper button{width:38px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:17px;font-weight:800;color:var(--ink2);display:grid;place-items:center}
+  .stepper b{min-width:62px;text-align:center;font-size:17px;font-weight:800;letter-spacing:-.4px}
+  .stepper b.neg{color:var(--neg)}
+  .stepper b.zero{color:var(--mut)}
+  .hint{font-size:11px;color:var(--mut);margin-top:8px;line-height:1.5}
+  .switch{display:flex;align-items:center;gap:9px;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+  .switch input{width:20px;height:20px;accent-color:var(--pt)}
+  .tip{margin-top:8px;font-size:12px;line-height:1.55;color:#24437F;background:var(--pt-soft);border-radius:10px;padding:8px 11px}
+  .tip.warn{background:var(--warn-soft);color:#7B5614}
+  .panel .primary{width:100%;margin-top:12px;padding:12px;border-radius:13px;background:var(--pt);color:#fff;font-size:15px;font-weight:800}
+  .panel .ghost{width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--line);color:var(--mut);font-size:12.5px;font-weight:700}
+
+  .toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+         background:rgba(27,32,38,.94);color:#fff;font-size:12.5px;font-weight:700;padding:9px 15px;border-radius:999px;
+         opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:90;max-width:88vw;text-align:center}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .punch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;
+        padding-top:7px;border-top:1px solid var(--line2)}
+  .punch .pk{font-size:11.5px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .punch .pb{flex:0 0 auto;padding:8px 14px;border-radius:10px;background:var(--pt);color:#fff;
+        font-size:12px;font-weight:800;white-space:nowrap}
+  .punch .pb.gray{background:var(--line2);color:var(--ink2)}
+  .toast.on{pointer-events:auto}
+  .toast .undo{margin-left:9px;font-weight:800;color:#FFD678;text-decoration:underline;font-size:12.5px}
+
+  /* ---------- 날짜 시트: 한 화면 ---------- */
+  .cell .p.man{color:#B4761A}
+  .cell .em{position:absolute;top:4px;left:0;right:0;text-align:center;font-size:11px;line-height:1;letter-spacing:-1px;opacity:.95}
+  .cell .em i{font-style:normal;font-size:8px;color:var(--mut);margin-left:1px;letter-spacing:0}
+  .fld{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line2)}
+  .fld:last-of-type{border-bottom:0}
+  .fk{font-size:12.5px;font-weight:700;color:var(--ink2)}
+  .fld input.ft{width:116px;text-align:center;font-size:15px;font-weight:800;padding:7px 4px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .mode{font-size:11px;font-weight:800;padding:8px 12px;border-radius:999px;background:var(--line2);color:var(--ink2)}
+  .mode.plan{background:var(--pt-soft);color:var(--pt)}
+  .off{opacity:.42;pointer-events:none}
+  .lbl{font-size:11px;font-weight:800;color:var(--mut);margin:10px 0 0}
+  .calc{margin-top:7px;font-size:11.5px;font-weight:700;color:var(--ink2);background:#FAFBFC;
+        border:1px solid var(--line2);border-radius:10px;padding:8px 10px;line-height:1.5}
+  .calc b{color:var(--pt);font-weight:800}
+  .calc.warn{background:var(--warn-soft);border-color:#F3E3C4;color:#7B5614}
+  .calc.warn b{color:#7B5614}
+  .tag{margin-left:6px;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:999px;
+       background:var(--line2);color:var(--mut);vertical-align:1px}
+  .tag.man{background:var(--warn-soft);color:var(--warn)}
+  .stepper .numbox{display:flex;align-items:center;justify-content:center;gap:1px;min-width:80px;
+       border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 6px}
+  .stepper .numbox input{width:48px;border:0;background:transparent;text-align:right;font-size:17px;
+       font-weight:800;letter-spacing:-.4px;padding:7px 0;-moz-appearance:textfield}
+  .stepper .numbox input::-webkit-outer-spin-button,.stepper .numbox input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .stepper .numbox input.neg{color:var(--neg)}
+  .stepper .numbox input.zero{color:var(--mut)}
+  .stepper .numbox i{font-style:normal;font-size:11px;font-weight:700;color:var(--mut)}
+  .links{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .link{font-size:11.5px;font-weight:800;color:var(--pt);background:var(--pt-soft);
+        padding:8px 11px;border-radius:9px;border:0}
+  .link.gray{color:var(--ink2);background:var(--line2)}
+  .emrow button{font-size:17px;padding:3px 8px;line-height:1.25}
+  .moves{margin-top:12px;background:var(--pt-soft);border-radius:12px;padding:10px 12px}
+  .moves .mvq{font-size:12px;font-weight:800;color:#24437F}
+  .moves .chips{margin-top:8px}
+  .moves .chips button{background:#fff;border-color:#CFDCF7}
+  .moves .link{margin-top:8px;background:#fff}
+
+  /* 작은 화면(높이 760px 이하)에서도 한 화면에 */
+  @media (max-height:760px){
+    .card{padding:11px 12px 10px}
+    .cell{min-height:56px}
+    .sum-v{font-size:22px}
+    .metrics b{font-size:13px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>근태 캘린더</h1>
+    <div class="topright">
+      <div class="mnav">
+        <button id="prevM" aria-label="이전 달">‹</button>
+        <span class="lbl" id="monthLbl">2026년 12월</span>
+        <button id="nextM" aria-label="다음 달">›</button>
+      </div>
+      <button class="gear" id="btnSettings" aria-label="설정" title="설정">⚙️</button>
+    </div>
+  </div>
+
+  <section class="card calcard" id="calCard">
+    <div class="modeseg" id="modeSeg" role="radiogroup" aria-label="입력 모드">
+      <button type="button" data-mode="record" role="radio" aria-checked="true" id="modeRecord">실입력</button>
+      <button type="button" data-mode="plan" role="radio" aria-checked="false" id="modePlan">계획 세우기</button>
+    </div>
+    <div class="dow">
+      <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="legend">
+      <span><i class="a"></i>잔업</span>
+      <span><i class="c"></i>모자란 날</span>
+      <span><i class="b"></i>계획 (권장)</span>
+      <span><i class="d"></i>22시 한계</span>
+      <span style="color:#A25E16;font-weight:800">D-Day</span><span style="margin-left:-6px">표시된 날</span>
+    </div>
+    <div class="punch" id="punchRow">
+      <span class="pk" id="punchTxt">오늘</span>
+      <button class="pb" id="punchBtn" type="button">출근 찍기</button>
+    </div>
+    <div class="planbar" id="planBar" style="display:none">
+      <div class="pbleft">
+        <span class="pbsum" id="planSum">날짜를 탭해 잔업할 날을 골라요</span>
+        <span class="pbneed" id="planNeed">목표까지 0시간 필요</span>
+      </div>
+      <div class="pbacts">
+        <button class="pbtn" id="planResetSel" type="button">초기화</button>
+        <button class="pbtn pt" id="planFit" type="button">30시간 맞추기</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sumCard">
+    <div class="sum-top">
+      <div>
+        <div class="sum-k">이번 달 잔업</div>
+        <div class="sum-v" id="mTotal">0</div>
+      </div>
+      <div class="sumright">
+        <span class="annchip" id="mAnn">잔여 연차 –</span>
+        <div class="pill" id="mStatus">기록 전</div>
+      </div>
+    </div>
+    <div class="barbox">
+      <div class="bar"><i id="mFill"></i><span class="tick" id="mTick"></span></div>
+    </div>
+    <div class="bar-sub"><span id="mGoalLine">목표 30시간</span><span id="mTickLine">수당 기준 14시간</span></div>
+    <div class="metrics">
+      <div><span>수당 구간</span><b id="mExcess">0시간</b></div>
+    </div>
+    <div class="forecast" id="mForecast">
+      <span class="fk2">계획대로 하면</span>
+      <span class="fv" id="mFc"><i>–</i></span>
+    </div>
+  </section>
+</div>
+
+<div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-labelledby="setSheetTitle">
+  <div class="panel" id="setPanel">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3 id="setSheetTitle">설정</h3>
+      <button class="donebtn" id="setSheetDone">완료</button>
+    </div>
+    <div class="setbody">
+      <div class="frow"><label>월 목표 잔업<small>이 달에 채울 시간</small></label><input type="number" id="setGoal" inputmode="decimal" step="0.5" min="0"></div>
+      <div class="frow"><label>주 기본 목표<small id="weekBaseHint">월 목표 ÷ 잔업 주 수</small></label>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input type="number" id="setWeekBase" inputmode="decimal" step="0.5" min="0">
+          <button class="mini" id="btnWeekAuto">자동</button>
+        </div>
+      </div>
+      <div class="frow"><label>하루 최대 잔업<small>계획을 나눌 때 상한</small></label><input type="number" id="setMaxDaily" inputmode="decimal" step="0.5" min="0"></div>
+      <div class="frow"><label>수당 기준<small>월 누적 이 시간을 넘긴 부분만</small></label><input type="number" id="setThreshold" inputmode="decimal" step="0.5" min="0"></div>
+      <div class="frow"><label>보유 연차<small id="annDayHint">연차 1일 = 8시간</small></label>
+        <div class="pair" style="gap:4px">
+          <input type="number" id="setAnnDays" inputmode="decimal" step="0.5" min="0" style="width:56px;text-align:right">
+          <span style="font-size:11px;color:var(--mut)">일</span>
+          <input type="number" id="setAnnHours" inputmode="decimal" step="1" min="0" style="width:62px;text-align:right">
+          <span style="font-size:11px;color:var(--mut)">시간</span>
+        </div>
+      </div>
+      <div class="fine" id="annNote">연차·반차·시간연차로 쓴 만큼 자동으로 차감돼요.</div>
+      <div class="frow"><label>소정근무 / 점심<small>잔업은 출근 후 두 시간의 합 뒤부터</small></label>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input type="number" id="setDayHours" inputmode="decimal" step="0.5" min="1" style="width:62px">
+          <input type="number" id="setLunch" inputmode="decimal" step="0.5" min="0" style="width:62px">
+        </div>
+      </div>
+      <div class="frow"><label>기본 출근 시각<small>새 날의 기본값</small></label><input type="time" id="setDefaultIn" step="900"></div>
+      <div class="frow"><label>기본 퇴근 시각<small id="setDefaultOutHint">출근 + 소정 + 점심</small></label><input type="time" id="setDefaultOut" step="900"></div>
+      <div class="fine">출근·소정근무·점심을 고치면 퇴근 시각이 ‘출근 + 소정 + 점심’으로 따라오고, 퇴근 시각을 직접 고치면 소정근무가 ‘퇴근 − 출근 − 점심’으로 다시 잡혀요.</div>
+      <div class="frow"><label>근무 가능 시간대<small>이 밖으로는 계획을 잡지 않아요</small></label>
+        <div class="pair">
+          <input type="time" id="setWorkStart" step="60">
+          <span style="color:var(--mut);font-size:12px">~</span>
+          <input type="time" id="setWorkEnd" step="60">
+        </div>
+      </div>
+      <div class="wdrow" id="otWeekdays"></div>
+      <div class="fine">진한 요일이 기본 잔업일이에요. 주 목표는 그 달의 잔업 주 수로 똑같이 나누고, 한 주 안에서는 잔업 요일에 15분 단위로 고르게 나눠요.</div>
+      <div class="backs">
+        <button class="btn" id="btnExport">JSON 내보내기</button>
+        <button class="btn" id="btnImport">불러오기</button>
+      </div>
+      <input type="file" id="fileImport" accept="application/json,.json" hidden>
+      <div class="backs">
+        <button class="btn danger" id="btnResetMonth">이 달 기록 지우기</button>
+        <button class="btn danger" id="btnResetAll">처음 상태로</button>
+      </div>
+      <div class="fine" id="storeNote">기록은 이 기기 브라우저에만 저장돼요. JSON으로 백업해 두면 안전해요.</div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="panel" id="panel">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3 id="sheetTitle">12월 1일 (화)</h3>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button class="mode" id="modePill" type="button" title="계획과 기록 바꾸기">계획</button>
+        <button class="x" id="sheetClose" aria-label="닫기">×</button>
+      </div>
+    </div>
+    <div id="workFields">
+      <div class="fld"><span class="fk">출근</span><input type="time" id="inTime" step="900" class="ft"></div>
+      <div class="fld"><span class="fk"><span id="otLabel">잔업</span><span class="tag" id="planPill">자동</span></span>
+        <div class="stepper">
+          <button id="otMinus" type="button" aria-label="15분 줄이기">−</button>
+          <span class="numbox"><input type="number" id="otVal" step="0.25" inputmode="decimal" aria-label="잔업 시간"><i>h</i></span>
+          <button id="otPlus" type="button" aria-label="15분 늘리기">+</button>
+        </div>
+      </div>
+      <div class="fld"><span class="fk">퇴근</span><input type="time" id="outTime" step="900" class="ft"></div>
+      <div class="hlblock" id="hlBlock">
+        <div class="fld"><span class="fk">시간연차</span>
+          <div class="stepper">
+            <button id="hlMinus" type="button" aria-label="시간연차 1시간 줄이기">−</button>
+            <span class="numbox"><input type="number" id="hlVal" step="0.5" min="0" max="8" inputmode="decimal" aria-label="시간연차 시간"><i>h</i></span>
+            <button id="hlPlus" type="button" aria-label="시간연차 1시간 늘리기">+</button>
+          </div>
+        </div>
+        <div class="chips hlchips" id="hlChips"></div>
+      </div>
+      <div class="calc" id="calcLine"></div>
+      <div class="chips" id="outChips"></div>
+      <div class="hint" id="otHint"></div>
+      <div class="links">
+        <button class="link" id="planReset" type="button" style="display:none">자동 배분으로 되돌리기</button>
+      </div>
+    </div>
+    <div class="links" id="workBackWrap" style="display:none">
+      <button class="link gray" id="workBack" type="button">근무로 되돌리기</button>
+    </div>
+    <label class="switch" id="otDayRow"><input type="checkbox" id="otDayChk"><span id="otDayLbl">이 날은 잔업일</span></label>
+    <div class="lbl">쉬는 날</div>
+    <div class="chips leave" id="leaveChips">
+      <button data-leave="연차" type="button">연차</button>
+      <button data-leave="반차" type="button">반차</button>
+      <button data-leave="휴무" type="button">휴무</button>
+      <button data-leave="공휴일" type="button">공휴일</button>
+      <button data-leave="보건휴가" type="button">보건휴가</button>
+    </div>
+    <div class="lbl">스티커</div>
+    <div class="chips emrow" id="emojiRow"></div>
+    <div class="moves" id="moveBox" style="display:none">
+      <div class="mvq" id="moveQ">이 날 계획을 어디로 옮길까요?</div>
+      <div class="chips" id="moveChips"></div>
+      <button class="link gray" id="moveAuto" type="button">자동으로 맡기기</button>
+    </div>
+    <div class="tip" id="sheetTip"></div>
+    <button class="primary" id="sheetSave">완료</button>
+    <button class="ghost" id="sheetDel">이 날 기록 지우기</button>
+  </div>
+</div>
+<div class="toast" id="toast"><span id="toastMsg"></span><button class="undo" id="toastUndo" type="button" style="display:none">취소</button></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 기본값 · 저장 ================= */
+var LSKEY='workcal.v1';
+var DEFAULTS={
+  v:1,
+  goal:30,           // 월 목표 잔업 시간
+  weekBase:null,     // null이면 goal/4 자동
+  maxDaily:6,        // 하루 계획 상한 (근무 가능 시간대가 더 짧으면 그쪽 기준)
+  threshold:14,      // 월 수당 기준
+  dayHours:8,        // 소정근무
+  lunch:1,           // 점심
+  defaultIn:'08:00', // 기본 출근 시각
+  defaultOut:'17:00',// 기본 퇴근 시각 (출근 + 소정근무 + 점심)
+  workStart:'06:00', // 근무 가능 시간대 시작
+  workEnd:'22:00',   // 근무 가능 시간대 끝
+  otWeekdays:[1,2,3],// 월·화·수
+  marks:{},                       // 날짜에 붙이는 표시 (D-Day 등) — 배분·계산에는 영향 없음
+  annH:76,           // 보유 연차 76시간 (9일 4시간 · 1일 = 소정근무 8시간)
+  seed2:0,           // 2차 초기값(보건휴가) 반영 여부
+  seed3:0,           // 3차 초기값(12/1 시간연차 5시간) 반영 여부
+  uiMode:'record',   // 화면 모드: record(실입력) | plan(계획 세우기)
+  planSel:[],        // 계획 세우기에서 골라 둔 잔업할 날
+  selMonths:[],      // 기본 선택을 한 번 칠한 달('YYYY-MM')
+  days:{}            // 'YYYY-MM-DD' -> 기록
+};
+/* 첫 화면에 깔아 두는 초기값 — 화면에서 바로 고칠 수 있다 */
+var SEED={
+  '2026-12-25':{leave:'공휴일'}        // 성탄절
+};
+/* 이미 기록을 넣어 둔 기기에는 한 번만 채워 넣는 초기값 */
+var SEED2={};
+/* 3차 초기값 — 12/1에 시간연차 5시간 (이미 그 날 값이 있으면 건드리지 않는다) */
+var SEED3_KEY='', SEED3_HL=0;
+var ANN_START='2026-12-01';   // 잔여 연차 차감은 이 날 이후 기록만 센다
+var LEAVE_TYPES=['연차','반차','휴무','공휴일','보건휴가'];
+var EMOJIS=['🍜','🍼','👨‍👩‍👧','🎵','🚗','🏕️','🍀','😊','✅','❗','🎂','🏃','💊','🛒','📞','✈️','🌙','☀️','🌧️','🍺','🎬','🎁','💰','🐶','❤️','👍','🔥','🎉'];
+var WD=['일','월','화','수','목','금','토'];
+var S=null;
+var V={y:2026,m:11};        // 화면에 보이는 달(0=1월)
+var curKey=null;            // 시트에서 편집 중인 날
+var sheetMode='record';     // record(실제 기록) | plan(계획)
+var sheetLeave='연차';
+
+/* ================= 작은 도구 ================= */
+function pad(n){return (n<10?'0':'')+n;}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function parseKey(k){var a=k.split('-');return new Date(Number(a[0]),Number(a[1])-1,Number(a[2]));}
+function addD(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
+function r1(n){return Math.round(n*100)/100;}
+function isNum(v){return typeof v==='number'&&isFinite(v);}
+function todayKey(){return ymd(new Date());}
+function num(n){
+  var v=Math.round(n*100)/100;
+  if(Math.abs(v-Math.round(v))<0.001) return String(Math.round(v));
+  return v.toFixed(2).replace(/0$/,'').replace(/\.$/,'');
+}
+function signed(n){var v=r1(n);if(!v)return '0';return (v<0?'-':'+')+num(Math.abs(v));}
+/* 시간(소수) → '1시간 21분' — 화면에 보여 주는 형식만 바꾼다 (계산은 그대로 소수·분 기준) */
+function hmParts(n){
+  var neg=n<-0.0001, t=Math.round(Math.abs(n)*60), h=Math.floor(t/60), m=t-h*60, out=[];
+  if(h||!m) out.push((neg?'-':'')+h+'시간');
+  if(m) out.push((neg&&!h?'-':'')+m+'분');
+  return out;
+}
+function hm(n){ return hmParts(n).join(' '); }
+/* 큰 숫자용: 숫자만 굵게, 단위는 작게 */
+function hmHTML(n){
+  return hmParts(n).map(function(p){
+    var a=p.match(/^(-?\d+)(시간|분)$/);
+    return '<b>'+a[1]+'</b><span>'+a[2]+'</span>';
+  }).join(' ');
+}
+/* 부호 있는 시간: +1시간 21분 / -4시간 / 0 */
+function signedHM(n){
+  var t=Math.round(n*60);
+  if(!t) return '0';
+  return (t<0?'-':'+')+hm(Math.abs(n));
+}
+/* 캘린더 칸: +2 / -4 / +1:21 / -8분 (한 시간 미만은 분으로) */
+function cellHM(n){
+  var t=Math.round(n*60);
+  if(!t) return '0';
+  var s=t<0?'-':'+', a=Math.abs(t), h=Math.floor(a/60), m=a-h*60;
+  if(!h) return s+m+'분';
+  return s+(m?h+':'+pad(m):String(h));
+}
+/* 칸 안의 계획: 3 / 2:45 / 30분 */
+function planHM(n){
+  var t=Math.round(Math.abs(n)*60), h=Math.floor(t/60), m=t-h*60;
+  if(!h) return m+'분';
+  return (n<-0.0001?'-':'')+(m?h+':'+pad(m):String(h));
+}
+function ESC(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function timeToH(s){
+  if(!s||!/^\d{1,2}:\d{2}$/.test(s)) return null;
+  var a=s.split(':');
+  return Number(a[0])+Number(a[1])/60;
+}
+function hhmm(h){
+  var m=Math.round(h*60);
+  m=((m%1440)+1440)%1440;
+  return pad(Math.floor(m/60))+':'+pad(m%60);
+}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+/* 받침 여부에 따라 조사를 고른다 (연차라 / 공휴일이라) */
+function josa(w,a,b){
+  var c=w.charCodeAt(w.length-1)-0xAC00;
+  var jong=(c>=0&&c<11172)?c%28:1;
+  return w+(jong?a:b);
+}
+
+function sanitize(o){
+  var out=clone(DEFAULTS);
+  if(!o||typeof o!=='object') return out;
+  ['goal','maxDaily','threshold','dayHours','lunch'].forEach(function(k){
+    if(isNum(o[k])) out[k]=o[k];
+  });
+  if(isNum(o.annH)&&o.annH>=0) out.annH=r1(o.annH);
+  if(o.weekBase===null||isNum(o.weekBase)) out.weekBase=o.weekBase;
+  ['defaultIn','defaultOut','workStart','workEnd'].forEach(function(k){
+    if(typeof o[k]==='string'&&/^\d{2}:\d{2}$/.test(o[k])) out[k]=o[k];
+  });
+  if(Array.isArray(o.otWeekdays)) out.otWeekdays=o.otWeekdays.filter(function(x){return x>=0&&x<=6;});
+  if(o.seed2===1) out.seed2=1;
+  if(o.seed3===1) out.seed3=1;
+  if(o.uiMode==='plan') out.uiMode='plan';
+  if(Array.isArray(o.planSel)){
+    out.planSel=o.planSel.filter(function(k){ return typeof k==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(k); }).slice(0,400);
+  }
+  if(Array.isArray(o.selMonths)){
+    out.selMonths=o.selMonths.filter(function(k){ return typeof k==='string'&&/^\d{4}-\d{2}$/.test(k); }).slice(0,24);
+  }
+  if(o.marks&&typeof o.marks==='object'){
+    Object.keys(o.marks).forEach(function(k){
+      if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&typeof o.marks[k]==='string') out.marks[k]=o.marks[k].slice(0,12);
+    });
+  }
+  if(o.days&&typeof o.days==='object'){
+    Object.keys(o.days).forEach(function(k){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;
+      var r=o.days[k]||{}, rec={};
+      if(r.mode==='time'||r.mode==='ot') rec.mode=r.mode;
+      if(typeof r.in==='string') rec.in=r.in;
+      if(typeof r.out==='string') rec.out=r.out;
+      if(isNum(r.ot)) rec.ot=r.ot;
+      if(isNum(r.hourlyLeave)&&r.hourlyLeave>0) rec.hourlyLeave=r1(Math.min(24,r.hourlyLeave));
+      if(LEAVE_TYPES.indexOf(r.leave)>=0) rec.leave=r.leave;
+      else if(r.leave===true) rec.leave='연차';
+      if(typeof r.otDay==='boolean') rec.otDay=r.otDay;
+      if(isNum(r.plan)&&r.plan>=0) rec.plan=r1(r.plan);
+      if(r.planSrc==='fit') rec.planSrc='fit';
+      if(typeof r.planIn==='string'&&/^\d{2}:\d{2}$/.test(r.planIn)) rec.planIn=r.planIn;
+      if(isNum(r.moveH)&&r.moveH>0) rec.moveH=r1(r.moveH);
+      if(typeof r.movedTo==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.movedTo)) rec.movedTo=r.movedTo;
+      if(Array.isArray(r.emoji)){
+        var em=[];
+        for(var i=0;i<r.emoji.length&&em.length<6;i++){
+          var e=r.emoji[i];
+          if(typeof e==='string'&&e.length>0&&e.length<=16) em.push(e);
+        }
+        if(em.length) rec.emoji=em;
+      }
+      if(Object.keys(rec).length) out.days[k]=rec;
+    });
+  }
+  return out;
+}
+
+function loadState(){
+  var raw=null;
+  try{raw=localStorage.getItem(LSKEY);}catch(e){}
+  if(raw){
+    try{
+      var o=JSON.parse(raw);
+      var hadPair=!!(o&&typeof o.defaultOut==='string');
+      S=sanitize(o);
+      /* 예전 저장본(기본 출근 07:30만 있던 시절)은 새 기본값 08:00/17:00으로 한 번만 옮긴다 */
+      if(!hadPair){
+        if(S.defaultIn==='07:30') S.defaultIn='08:00';
+        S.defaultOut=hhmm((timeToH(S.defaultIn)===null?8:timeToH(S.defaultIn))+S.dayHours+S.lunch);
+      }
+      migrate(); save(); return;
+    }catch(e){}
+  }
+  S=clone(DEFAULTS);
+  seed();
+  migrate();
+  save();
+}
+function seed(){
+  Object.keys(SEED).forEach(function(k){
+    if(!S.days[k]) S.days[k]=clone(SEED[k]);
+  });
+  S.seed2=1;
+}
+/* 기존에 저장된 기록을 가진 기기에도 새 초기값을 한 번만 반영한다 */
+function migrate(){
+  var dirty=false;
+  if(S.seed2!==1){
+    Object.keys(SEED2).forEach(function(k){
+      if(!S.days[k]) S.days[k]=clone(SEED2[k]);
+    });
+    S.seed2=1; dirty=true;
+  }
+  /* 3차: 12/1은 그 날 기록을 그대로 두고 hourlyLeave만 없을 때 5시간을 붙인다 */
+  if(S.seed3!==1){
+    var r3=S.days[SEED3_KEY];
+    if(r3&&!isNum(r3.hourlyLeave)){ r3.hourlyLeave=SEED3_HL; S.days[SEED3_KEY]=r3; }
+    S.seed3=1; dirty=true;
+  }
+  if(dirty) save();
+}
+function save(){
+  try{ localStorage.setItem(LSKEY,JSON.stringify(S)); return true; }
+  catch(e){ return false; }
+}
+
+/* ================= 계산 ================= */
+function spanH(inS,outS){
+  var a=inS.split(':'),b=outS.split(':');
+  var m=(Number(b[0])*60+Number(b[1]))-(Number(a[0])*60+Number(a[1]));
+  if(m<0) m+=1440;
+  return m/60;
+}
+function workStartH(){var v=timeToH(S.workStart);return v===null?6:v;}
+function workEndH(){var v=timeToH(S.workEnd);return v===null?22:v;}
+/* 기준 출근시각으로 그날 잔업이 가능한 최대 시간 */
+function roomH(inTime){
+  var inH=timeToH(inTime);
+  if(inH===null) inH=timeToH(S.defaultIn);
+  if(inH===null) inH=7.5;
+  var otStart=inH+S.dayHours+S.lunch;
+  return Math.max(0,r1(workEndH()-otStart));
+}
+function dayCap(inTime){
+  return Math.min(S.maxDaily,roomH(inTime));
+}
+/* ===== 기본 출퇴근 짝 ===== */
+function syncDefaultOut(){
+  var inH=timeToH(S.defaultIn);
+  if(inH===null) inH=8;
+  S.defaultOut=hhmm(inH+S.dayHours+S.lunch);
+  return S.defaultOut;
+}
+function defaultOutTime(){
+  if(/^\d{2}:\d{2}$/.test(S.defaultOut||'')) return S.defaultOut;
+  return syncDefaultOut();
+}
+/* 출근 + 잔업 → 퇴근 (22:00 한도에서 자름) */
+function outFor(inT,h){
+  var inH=timeToH(inT);
+  if(inH===null) inH=(timeToH(S.defaultIn)===null?8:timeToH(S.defaultIn));
+  var base=inH+S.dayHours+S.lunch;
+  var hh=isNum(h)?h:0;
+  var raw=base+hh, out=raw, clamped=false;
+  if(raw>workEndH()+0.001){ out=workEndH(); clamped=true; hh=r1(workEndH()-base); if(hh<0) hh=0; }
+  return {out:hhmm(out),h:r1(hh),clamped:clamped};
+}
+function outRaw(inT,h){
+  var inH=timeToH(inT);
+  if(inH===null) inH=(timeToH(S.defaultIn)===null?8:timeToH(S.defaultIn));
+  return hhmm(inH+S.dayHours+S.lunch+(isNum(h)?h:0));
+}
+/* 출근·퇴근 → 잔업 (역산). 점심은 5시간 이상 근무했을 때만 뺀다 */
+function otFor(inT,outT){
+  var ih=timeToH(inT),oh=timeToH(outT);
+  if(ih===null||oh===null) return null;
+  if(oh<ih) oh+=24;
+  var span=r1(oh-ih);
+  var net=span-(span>=5?S.lunch:0);
+  return r1(net-S.dayHours);
+}
+function spanBetween(a,b){
+  var ah=timeToH(a),bh=timeToH(b);
+  if(ah===null||bh===null) return 0;
+  if(bh<ah) bh+=24;
+  return r1(bh-ah);
+}
+/* ===== 계획 (손으로 정한 값) ===== */
+function planInOf(k){
+  var r=S.days[k]||{};
+  if(r.mode==='time'&&r.in) return r.in;
+  if(r.planIn) return r.planIn;
+  return S.defaultIn;
+}
+function manualPlan(k){
+  var r=S.days[k];
+  if(!r||(r.leave&&r.leave!=='반차')) return null;
+  return isNum(r.plan)?r1(r.plan):null;
+}
+function planCap(k){
+  return Math.max(0,r1(Math.min(S.maxDaily,roomH(planInOf(k)))));
+}
+/* ===== 실입력 · 계획 세우기 ===== */
+function uiMode(){ return S.uiMode==='plan'?'plan':'record'; }
+function monthPre(y,m){ return y+'-'+pad(m+1)+'-'; }
+/* 선택할 수 없는 날: 쉬는 날(반차 제외) · 실제 기록이 있는 날 */
+function selBlock(k){
+  var r=S.days[k];
+  if(!r) return null;
+  if(r.leave) return r.leave==='반차'?null:'leave';
+  if(r.mode||isNum(r.ot)||r.in||r.out) return 'record';
+  return null;
+}
+/* 그날 잔업을 넣을 수 있는 상한 (반차는 반나절 근무 뒤부터) */
+function capForDay(k){
+  var r=S.days[k]||{};
+  if(r.leave==='반차'){
+    var inH=timeToH(planInOf(k));
+    if(inH===null) inH=(timeToH(S.defaultIn)===null?8:timeToH(S.defaultIn));
+    return Math.max(0,r1(Math.min(S.maxDaily,workEndH()-(inH+S.dayHours/2+S.lunch))));
+  }
+  return planCap(k);
+}
+function isSel(k){ return S.planSel.indexOf(k)>=0&&!selBlock(k); }
+function selKeys(){
+  var pre=monthPre(V.y,V.m),out=[];
+  S.planSel.forEach(function(k){ if(k.indexOf(pre)===0&&!selBlock(k)) out.push(k); });
+  return out.sort();
+}
+/* 이 달 기본 선택: 화면의 잔업 요일(기본 월·화·수) 중 기록·휴무가 없는 날 */
+function defaultSel(y,m){
+  var last=new Date(y,m+1,0).getDate(),out=[];
+  for(var d=1;d<=last;d++){
+    var k=y+'-'+pad(m+1)+'-'+pad(d);
+    if(S.otWeekdays.indexOf(new Date(y,m,d).getDay())<0) continue;
+    if(selBlock(k)) continue;
+    out.push(k);
+  }
+  return out;
+}
+function pruneSel(){
+  var keep=S.planSel.filter(function(k){ return !selBlock(k); });
+  if(keep.length!==S.planSel.length){ S.planSel=keep; return true; }
+  return false;
+}
+function ensureSel(){
+  var mk=V.y+'-'+pad(V.m+1);
+  if(S.selMonths.indexOf(mk)>=0) return false;
+  S.selMonths.push(mk);
+  defaultSel(V.y,V.m).forEach(function(k){ if(S.planSel.indexOf(k)<0) S.planSel.push(k); });
+  S.planSel.sort();
+  return true;
+}
+/* 이 달 목표까지 더 필요한 시간 (이미 기록된 잔업 반영) */
+function monthNeed(){
+  return Math.max(0,r1(S.goal-monthTotals(V.y,V.m).total));
+}
+function toggleSel(k){
+  var b=selBlock(k);
+  if(b==='leave'){ toast('휴무가 있는 날이에요'); return; }
+  if(b==='record'){ toast('이미 기록이 있는 날이에요'); return; }
+  var i=S.planSel.indexOf(k);
+  if(i>=0) S.planSel.splice(i,1); else S.planSel.push(k);
+  S.planSel.sort();
+  save(); renderGrid(); renderPlanBar();
+}
+function resetSel(){
+  var pre=monthPre(V.y,V.m);
+  S.planSel=S.planSel.filter(function(k){ return k.indexOf(pre)!==0; }).concat(defaultSel(V.y,V.m));
+  S.planSel.sort();
+  save(); renderAll();
+  toast('이 달 월·화·수 기본 선택으로 되돌렸어요');
+}
+/* {목표}시간 맞추기 — 모자란 시간을 고른 날들에 15분 단위로 고르게, 하루 상한까지 */
+function fitPlan(){
+  var keys=selKeys();
+  if(!keys.length){ toast('잔업할 날을 먼저 골라 주세요'); return; }
+  var need=monthNeed();
+  if(need<=0.001){ toast('이 달 목표는 이미 채웠어요'); return; }
+  var caps=keys.map(function(k){ return Math.round(capForDay(k)*4); });
+  var alloc=keys.map(function(){ return 0; });
+  var total=Math.round(need*4), left=total, guard=0;
+  while(left>0&&guard++<40000){
+    var moved=false;
+    for(var i=0;i<keys.length&&left>0;i++){
+      if(alloc[i]<caps[i]){ alloc[i]++; left--; moved=true; }
+    }
+    if(!moved) break;
+  }
+  /* 전에 맞추기로 넣은 계획 중 이번에 고르지 않은 날은 비운다 (손으로 고친 계획은 그대로) */
+  Object.keys(S.days).forEach(function(k){
+    var r=S.days[k];
+    if(!r||r.planSrc!=='fit'||keys.indexOf(k)>=0) return;
+    delete r.plan; delete r.planIn; delete r.planSrc;
+    if(!Object.keys(r).length) delete S.days[k];
+  });
+  keys.forEach(function(k,i){
+    var r=S.days[k]||{};
+    if(alloc[i]>0){
+      r.plan=r1(alloc[i]/4);
+      if(!r.planIn) r.planIn=planInOf(k);
+      r.planSrc='fit';
+      S.days[k]=r;
+    }else if(r.planSrc==='fit'){
+      delete r.plan; delete r.planIn; delete r.planSrc;
+      if(Object.keys(r).length) S.days[k]=r; else delete S.days[k];
+    }
+  });
+  save(); renderAll();
+  var placed=r1((total-left)/4), short=r1(left/4);
+  if(short>0.001) toast('최대 '+hm(placed)+'까지 잡았어요 ('+hm(short)+' 부족)');
+  else toast(keys.length+'일에 '+hm(placed)+' 맞췄어요');
+}
+function setUiMode(m){
+  m=(m==='plan')?'plan':'record';
+  if(uiMode()===m) return;
+  S.uiMode=m;
+  var filled=false;
+  if(m==='plan') filled=ensureSel();
+  save(); renderAll();
+  if(m==='plan'&&filled) toast('월·화·수 기본으로 골라 뒀어요 · 날짜를 탭해 바꿔요');
+}
+function dayEmoji(k){
+  var r=S.days[k];
+  return (r&&Array.isArray(r.emoji))?r.emoji:[];
+}
+function dayRec(k){return S.days[k];}
+function hasRec(k){
+  var r=S.days[k];
+  return !!(r&&(r.mode||r.leave||r.otDay!==undefined));
+}
+function hasWork(k){
+  var r=S.days[k];
+  return !!(r&&(r.mode||r.leave));
+}
+/* 그날의 시간연차(시간 단위). 없으면 0 */
+function hourlyLeaveOf(k){
+  var r=S.days[k];
+  return (r&&isNum(r.hourlyLeave))?r1(r.hourlyLeave):0;
+}
+/* 그날의 잔업(부호 있음). 근무 기록이 없으면 null
+   인정 근무 = 실제 근무(점심 제외) + 시간연차 → 소정근무와의 차이 */
+function dayOt(k){
+  var r=S.days[k];
+  if(!r) return null;
+  var hl=hourlyLeaveOf(k);
+  if(r.leave){
+    if(r.leave==='반차') return r1(-(S.dayHours/2)+hl);   // 반차는 반나절 근무로 본다
+    return null;                                          // 연차·휴무·공휴일·보건휴가는 0 (마이너스로 세지 않음)
+  }
+  if(r.mode==='ot'&&isNum(r.ot)) return r1(r.ot+hl);
+  if(r.mode==='time'&&r.in&&r.out){
+    var span=spanH(r.in,r.out);
+    var net=span-(span>=5?S.lunch:0);   // 4시간 근무면 점심을 빼지 않는다
+    return r1(net+hl-S.dayHours);
+  }
+  return null;                            // 실제 근무 기록이 없으면 시간연차만으로 계산하지 않는다
+}
+function isOtDay(k,d){
+  var r=S.days[k];
+  if(r&&r.leave) return false;
+  if(r&&typeof r.otDay==='boolean') return r.otDay;
+  return S.otWeekdays.indexOf(d.getDay())>=0;
+}
+/* 기록된 시각이 근무 가능 시간대를 넘었는지 */
+function overWindow(k){
+  var r=S.days[k];
+  if(!r||r.leave) return false;
+  if(r.mode==='time'&&r.in&&r.out){
+    var inH=timeToH(r.in),outH=timeToH(r.out);
+    if(inH===null||outH===null) return false;
+    if(outH<inH) outH+=24;
+    return outH>workEndH()+0.001||inH<workStartH()-0.001;
+  }
+  if(r.mode==='ot'&&isNum(r.ot)){
+    var inH2=timeToH(S.defaultIn);
+    if(inH2===null) return false;
+    return inH2+S.dayHours+S.lunch+r.ot>workEndH()+0.001;
+  }
+  return false;
+}
+/* 그 달 잔업 주 수로 월 목표를 똑같이 나눈 주 목표 (15분 단위 내림) */
+function autoWeekTarget(y,m){
+  var n=0;
+  weeksFor(y,m).forEach(function(w){
+    var has=false;
+    w.days.forEach(function(d){ if(S.otWeekdays.indexOf(d.getDay())>=0) has=true; });
+    if(has) n++;
+  });
+  if(!n) return 0;
+  return Math.floor((Math.max(0,S.goal)/n)*4)/4;
+}
+function weekBase(){
+  if(S.weekBase!==null&&isNum(S.weekBase)) return S.weekBase;
+  return autoWeekTarget(V.y,V.m);
+}
+function weeksFor(y,m){
+  var first=new Date(y,m,1),last=new Date(y,m+1,0);
+  var cur=addD(first,-first.getDay());   // 일요일 시작
+  var weeks=[],guard=0;
+  while(cur<=last&&guard++<8){
+    var days=[];
+    for(var i=0;i<7;i++){
+      var d=addD(cur,i);
+      if(d.getMonth()===m&&d.getFullYear()===y) days.push(d);
+    }
+    if(days.length) weeks.push({start:days[0],end:days[days.length-1],days:days});
+    cur=addD(cur,7);
+  }
+  return weeks;
+}
+/* 주별 목표 = 월 목표 ÷ 잔업 주 수 (이월 없음) · 주 안에서는 15분 단위 균등 배분 */
+function weekModel(y,m){
+  var tk=todayKey();
+  var weeks=weeksFor(y,m);
+  var items=weeks.map(function(w,idx){
+    var keys=w.days.map(ymd);
+    var otDays=w.days.filter(function(d){ return isOtDay(ymd(d),d); });
+    var hasOt=false;
+    w.days.forEach(function(d){ if(S.otWeekdays.indexOf(d.getDay())>=0) hasOt=true; });
+    var actual=0;
+    keys.forEach(function(k){var v=dayOt(k); if(v!==null) actual=r1(actual+v);});
+    var startK=ymd(w.start),endK=ymd(w.end);
+    return {
+      idx:idx, week:w, keys:keys, otDays:otDays, hasOt:hasOt, actual:actual,
+      base:0, target:0, carry:0, carryProjected:false,
+      isPast:endK<tk, isCurrent:(startK<=tk&&tk<=endK), isFuture:startK>tk,
+      label:(w.start.getMonth()+1)+'/'+w.start.getDate()+'–'+(w.end.getMonth()+1)+'/'+w.end.getDate(),
+      plan:{days:{},total:0,short:0,cap:false,limit:{},need:0,daysLeft:0,manual:{},manualTotal:0,perDay:[]}
+    };
+  });
+  var otWeeks=items.filter(function(it){return it.hasOt;}).length;
+  var fixed=(S.weekBase!==null&&isNum(S.weekBase));
+  var per=0,rem=0;
+  if(!fixed&&otWeeks>0){
+    per=Math.floor((Math.max(0,S.goal)/otWeeks)*4)/4;
+    rem=r1(Math.max(0,S.goal)-per*otWeeks);
+  }
+  var seen=0;
+  items.forEach(function(it){
+    if(fixed){ it.base=r1(S.weekBase); it.target=r1(S.weekBase); }
+    else if(it.hasOt){
+      seen++;
+      it.base=per;
+      it.target=(seen===otWeeks)?r1(per+rem):per;
+    }
+    it.plan=splitWeek(it,tk);
+  });
+  items.otWeeks=otWeeks;
+  items.per=per;
+  return items;
+}
+/* 한 주 목표를 잔업 요일에 15분 단위로 똑같이 나눈다.
+   연차·휴무·보건휴가인 요일은 빼고, 손으로 정한 날(수동)은 그 값을 먼저 빼고 나머지를 나눈다. */
+function splitWeek(item,tk){
+  var res={days:{},total:0,short:0,cap:false,limit:{},need:0,daysLeft:0,manual:{},manualTotal:0,perDay:[]};
+  if(!item.hasOt||item.target<=0.001) return res;
+  var manual={},manTotal=0;
+  item.week.days.forEach(function(d){
+    var k=ymd(d),v=manualPlan(k);
+    if(v!==null){ manual[k]=v; manTotal=r1(manTotal+v); }
+  });
+  var avail=item.otDays.filter(function(d){
+    var k=ymd(d),r=S.days[k];
+    return !(r&&r.leave)&&manual[k]===undefined;
+  });
+  var need=Math.max(0,r1(item.target-manTotal));
+  res.manual=manual; res.manualTotal=manTotal; res.need=need; res.daysLeft=avail.length;
+  if(avail.length){
+    var q=Math.round(need*4),n=avail.length,base=Math.floor(q/n),remq=q-base*n,left=0;
+    avail.forEach(function(d,i){
+      var k=ymd(d);
+      var share=(base+(i<remq?1:0))/4;
+      var cap=planCap(k);
+      var over=share>cap+0.001;
+      if(over){ left=r1(left+share-cap); share=cap; }
+      res.perDay.push({k:k,h:r1(share),over:over,cap:r1(cap)});
+      if(over) res.cap=true;
+      if(share<=0.001) return;
+      if(k<tk||hasWork(k)) return;    /* 지난 날·이미 기록한 날은 계획을 쓰지 않는다 */
+      res.days[k]=r1(share);
+      if(over) res.limit[k]=true;
+    });
+    res.short=r1(left);
+  }else{
+    res.short=(manTotal<item.target-0.001)?r1(item.target-manTotal):0;
+  }
+  Object.keys(manual).forEach(function(k){ if(manual[k]>0.001) res.days[k]=r1(manual[k]); });
+  var tot=0;
+  Object.keys(res.days).forEach(function(k){ tot=r1(tot+res.days[k]); });
+  res.total=tot;
+  return res;
+}
+function monthTotals(y,m){
+  var last=new Date(y,m+1,0).getDate(),total=0,cnt=0,ot=0,neg=0,leave=0,holi=0;
+  for(var d=1;d<=last;d++){
+    var k=y+'-'+pad(m+1)+'-'+pad(d);
+    var v=dayOt(k);
+    var r=S.days[k];
+    if(r&&r.leave){ if(r.leave==='공휴일') holi++; else if(r.leave!=='반차') leave++; }
+    if(v!==null){ total=r1(total+v); cnt++; if(v>0)ot++; if(v<0)neg++; }
+  }
+  var excess=Math.max(0,r1(total-S.threshold));
+  return {total:total,excess:excess,cnt:cnt,otDays:ot,negDays:neg,leaveDays:leave,holidays:holi};
+}
+function currentWeekModel(){
+  var tk=todayKey();
+  var ms=weekModel(Number(tk.slice(0,4)),Number(tk.slice(5,7))-1);
+  for(var i=0;i<ms.length;i++){ if(ms[i].isCurrent) return ms[i]; }
+  return null;
+}
+/* ===== 연차 잔여 ===== */
+function annDayH(){ return Math.max(1,S.dayHours||8); }   /* 연차 1일 = 소정근무 시간(기본 8) */
+/* 쓴 연차: 연차=1일, 반차=반나절, 시간연차=입력한 시간. 보건휴가·휴무·공휴일은 0 */
+function annUsed(){
+  var used=0;
+  Object.keys(S.days).forEach(function(k){
+    if(k<ANN_START) return;
+    var r=S.days[k];
+    if(!r) return;
+    if(r.leave==='연차') used+=annDayH();
+    else if(r.leave==='반차') used+=annDayH()/2;
+    if(isNum(r.hourlyLeave)&&r.hourlyLeave>0) used+=r.hourlyLeave;
+  });
+  return r1(used);
+}
+function annRemain(){
+  var total=r1(isNum(S.annH)?S.annH:0), used=annUsed(), left=r1(total-used), dh=annDayH();
+  var d=left>0?Math.floor(left/dh):0;
+  var h=left>0?r1(left-d*dh):0;
+  var text;
+  if(left<-0.001) text='초과 '+hm(-left);
+  else if(d>0) text=d+'일 '+(h>0.001?hm(h):'0시간');
+  else text=hm(left);
+  return {total:total, used:used, left:left, days:d, hours:h, text:text};
+}
+/* 이번 달 남은 계획까지 다 지켰을 때의 잔업·수당 */
+function monthForecast(y,m){
+  var t=monthTotals(y,m), plan=0;
+  var ms=weekModel(y,m);
+  ms.forEach(function(w){
+    Object.keys(w.plan.days).forEach(function(k){
+      var v=w.plan.days[k];
+      if(!isNum(v)||v<=0) return;
+      if(dayOt(k)!==null||hasWork(k)) return;   /* 이미 기록된 날은 계획에 넣지 않는다 */
+      plan=r1(plan+v);
+    });
+  });
+  var expect=r1(t.total+plan);
+  var excess=Math.max(0,r1(expect-S.threshold));
+  return {plan:plan, expect:expect, excess:excess};
+}
+/* 그날 자동 배분된 몫 */
+function autoPlanOf(k){
+  var d=parseKey(k);
+  var ms=weekModel(d.getFullYear(),d.getMonth());
+  for(var i=0;i<ms.length;i++){
+    var w=ms[i];
+    if(w.keys.indexOf(k)<0) continue;
+    for(var j=0;j<w.plan.perDay.length;j++){ if(w.plan.perDay[j].k===k) return w.plan.perDay[j].h; }
+    return 0;
+  }
+  return null;
+}
+function planInfo(k){
+  var man=manualPlan(k);
+  var auto=autoPlanOf(k);
+  return {manual:man!==null,h:(man!==null?r1(man):r1(auto||0)),auto:r1(auto||0),in:planInOf(k),cap:planCap(k)};
+}
+/* 그날 계획 잔업 시간 (손으로 정한 값이 있으면 그 값, 아니면 자동 몫) */
+function plannedFor(k){
+  var p=planInfo(k);
+  return p.h>0.001?p.h:null;
+}
+/* 이 주에서 (쉬는 날도 한자리로 세어) 똑같이 나누면 이 날 몫 — 계획 옮기기의 기준값 */
+function baseShare(k2){
+  var d=parseKey(k2);
+  var ms=weekModel(d.getFullYear(),d.getMonth());
+  for(var i=0;i<ms.length;i++){
+    var w=ms[i];
+    if(w.keys.indexOf(k2)<0) continue;
+    if(!w.hasOt||w.target<=0.001) return 0;
+    var days=w.week.days.filter(function(dd){
+      var kk=ymd(dd), rr=S.days[kk]||{};
+      var isOt=(S.otWeekdays.indexOf(dd.getDay())>=0||rr.otDay===true);
+      return isOt&&manualPlan(kk)===null;
+    });
+    var idx=-1;
+    for(var j=0;j<days.length;j++){ if(ymd(days[j])===k2) idx=j; }
+    if(idx<0||!days.length) return 0;
+    var need=Math.max(0,r1(w.target-(w.plan.manualTotal||0)));
+    var n=days.length, q=Math.round(need*4), base=Math.floor(q/n), rem=q-base*n;
+    return r1((base+(idx<rem?1:0))/4);
+  }
+  return 0;
+}
+/* 이 주 배분 규칙 한 줄 */
+function weekRuleText(k){
+  var d=parseKey(k);
+  var ms=weekModel(d.getFullYear(),d.getMonth());
+  for(var i=0;i<ms.length;i++){
+    var w=ms[i];
+    if(w.keys.indexOf(k)<0) continue;
+    if(!w.hasOt||w.target<=0.001) return null;
+    return {target:w.target,days:w.plan.perDay.length,label:w.label};
+  }
+  return null;
+}
+function dayLabel(k){
+  var d=parseKey(k);
+  return WD[d.getDay()]+' '+(d.getMonth()+1)+'/'+d.getDate();
+}
+function outTimeFor(planH,inTime){
+  var inH=timeToH(inTime||S.defaultIn);
+  if(inH===null) inH=7.5;
+  return hhmm(inH+S.dayHours+S.lunch+planH);
+}
+
+/* ================= 화면 ================= */
+var el={};
+function q(id){return document.getElementById(id);}
+
+function renderTop(){
+  el.monthLbl.textContent=V.y+'년 '+(V.m+1)+'월';
+}
+
+function renderSummary(){
+  var t=monthTotals(V.y,V.m);
+  el.mTotal.innerHTML=hmHTML(t.total);
+  el.mTotalWrap.classList.toggle('neg',t.total<0);
+  var pct=t.total<=0?0:Math.min(100,(t.total/Math.max(0.1,S.goal))*100);
+  el.mFill.style.width=pct.toFixed(1)+'%';
+  var st='기록 전';
+  if(t.cnt>0||t.leaveDays||t.holidays){
+    if(t.total>=S.goal&&S.goal>0) st='목표 달성';
+    else if(t.total>S.threshold) st='수당 구간';
+    else if(t.total>=0) st='목표까지 '+hm(S.goal-t.total);
+    else st='만회 필요 '+hm(-t.total);
+  }
+  el.mStatus.textContent=st;
+  el.mStatus.className='pill'+(t.total>=S.goal&&S.goal>0?' ok':(t.total<0?' neg':''));
+  el.mGoalLine.textContent='목표 '+hm(S.goal)+' · '+(S.goal>0?Math.round(Math.min(100,Math.max(0,t.total/S.goal*100))):0)+'%';
+  el.mTickLine.textContent='수당 기준 '+hm(S.threshold);
+  if(S.threshold>0&&S.goal>0&&S.threshold<S.goal){
+    el.mTick.style.display='block';
+    el.mTick.style.left=Math.min(100,(S.threshold/S.goal)*100)+'%';
+  }else{ el.mTick.style.display='none'; }
+  el.mExcess.textContent=hm(t.excess);
+  el.mExcess.classList.toggle('ok',t.excess>0);
+
+  /* 잔여 연차 */
+  var an=annRemain();
+  el.mAnn.textContent='잔여 연차 '+an.text;
+  el.mAnn.className='annchip'+(an.left<=0?' out':(an.left<annDayH()?' low':''));
+  el.mAnn.title='보유 '+hm(an.total)+' − 쓴 '+hm(an.used);
+
+  /* 계획대로 하면 */
+  var fc=monthForecast(V.y,V.m);
+  el.mFc.innerHTML='<i>'+(t.total?signedHM(t.total):'0시간')+'</i> → <b>'+signedHM(fc.expect)+'</b>';
+}
+
+function dayCell(k,d,todayK,plans,limits,marks,manual){
+  var rec=S.days[k]||null;
+  var v=dayOt(k);
+  var pm=(uiMode()==='plan');
+  var selected=pm&&isSel(k);
+  var isFit=!!(rec&&rec.planSrc==='fit'&&isNum(rec.plan));
+  var cls='cell';
+  var dow=d.getDay();
+  if(dow===0) cls+=' sun';
+  if(dow===6) cls+=' sat';
+  if(k<todayK) cls+=' past';
+  if(k===todayK) cls+=' today';
+  if(limits&&limits[k]) cls+=' limit';
+  if(selected) cls+=' psel';
+  var inner='', aria=d.getDate()+'일';
+  var hl=hourlyLeaveOf(k);
+  var hlTxt=hl>0?('연'+num(hl)+'h'):'';
+  var em=dayEmoji(k);
+  if(em.length){
+    var shown=em.slice(0,2).join('');
+    if(em.length>2) shown+='<i>+</i>';
+    inner+='<span class="em">'+shown+'</span>';
+    aria+=' 스티커 '+em.length+'개';
+  }
+  inner+='<div class="n">'+d.getDate()+'</div>';
+  if(rec&&rec.leave&&rec.leave!=='반차'){
+    cls+=' has';
+    inner+='<div class="v leave'+(rec.leave.length>3?' long':'')+'">'+rec.leave+'</div>';
+    if(hlTxt) inner+='<div class="p hl">'+hlTxt+'</div>';
+    aria+=' '+rec.leave+(hlTxt?' 시간연차 '+hm(hl):'');
+  }else if(rec&&rec.leave==='반차'){
+    cls+=' has';
+    var rp=(plans&&plans[k]>0.001)?r1(plans[k]):null;
+    inner+='<div class="v zero">'+cellHM(-S.dayHours/2)+(hlTxt?'<i class="hl">'+hlTxt+'</i>':'')+'</div>';
+    inner+='<div class="p man">반차'+(rp?' <b>+'+planHM(rp)+'</b>':'')+'</div>';
+    aria+=' 반차'+(rp?' 계획 '+hm(rp):'')+(hlTxt?' 시간연차 '+hm(hl):'');
+  }else if(rec&&rec.mode==='time'&&rec.in&&!rec.out){
+    cls+=' has';
+    inner+='<div class="p">출근 '+rec.in+'</div>';
+    aria+=' 출근 '+rec.in;
+  }else if(v!==null){
+    var c=v>0?'pos':(v<0?'neg':'zero');
+    var ov=overWindow(k), mk=marks&&marks[k];
+    var inlineHl=(hlTxt&&(ov||mk))?('<i class="hl">'+hlTxt+'</i>'):'';
+    inner+='<div class="v '+c+'">'+cellHM(v)+inlineHl+'</div>';
+    cls+=' has';
+    aria+=' 잔업 '+hm(v)+(hlTxt?' (시간연차 '+hm(hl)+' 포함)':'');
+    if(ov) inner+='<div class="p over">22시 초과</div>';
+    else if(mk) inner+='<div class="p dday">'+ESC(mk)+'</div>';
+    else if(hlTxt) inner+='<div class="p hl">'+hlTxt+'</div>';
+  }else if(hlTxt){
+    /* 근무 기록 없이 시간연차만 있는 날 */
+    cls+=' has';
+    inner+='<div class="v leave">'+hlTxt+'</div>';
+    aria+=' 시간연차 '+hm(hl);
+  }else if(pm&&selected&&!(rec&&isNum(rec.plan))){
+    /* 아직 맞추기 전에 고른 날은 ‘선택’으로 보여 준다 (자동 분배값과 섞이지 않게) */
+    inner+='<div class="p sel">선택</div>';
+    aria+=' 선택';
+  }else if(plans&&plans[k]>0.001){
+    var manOnly=!!(manual&&manual[k])&&!isFit;
+    if(plans[k]>=capForDay(k)-0.001) cls+=' limit';
+    inner+='<div class="p'+(isFit?' fit':(manOnly?' man':''))+(planHM(plans[k]).length>4?' long':'')+'">'+(manOnly?'수동 ':'계획 ')+planHM(plans[k])+'</div>';
+    aria+=' '+(manOnly?'수동 계획 ':'계획 ')+hm(plans[k]);
+    if(limits&&limits[k]) aria+=' (22시까지 최대)';
+  }else if(selected){
+    inner+='<div class="p sel">선택</div>';
+    aria+=' 선택';
+  }else if(marks&&marks[k]){
+    inner+='<div class="p dday">'+ESC(marks[k])+'</div>';
+    aria+=' '+marks[k];
+  }
+  if(selected) inner+='<span class="ck" aria-hidden="true">✓</span>';
+  return '<button class="'+cls+'" data-key="'+k+'" aria-label="'+aria+'"'+(pm?' aria-pressed="'+(selected?'true':'false')+'"':'')+'>'+inner+'</button>';
+}
+
+function renderGrid(){
+  var y=V.y,m=V.m;
+  var first=new Date(y,m,1);
+  var offset=first.getDay();   // 일요일 시작
+  var last=new Date(y,m+1,0).getDate();
+  var tk=todayKey();
+  var ms=weekModel(y,m);
+  var plans={},limits={},manual={};
+  ms.forEach(function(w){
+    Object.keys(w.plan.days).forEach(function(k){plans[k]=w.plan.days[k];});
+    Object.keys(w.plan.limit||{}).forEach(function(k){limits[k]=true;});
+    Object.keys(w.plan.manual||{}).forEach(function(k){manual[k]=true;});
+  });
+  var html='';
+  for(var i=0;i<offset;i++) html+='<div class="cell empty"></div>';
+  for(var d=1;d<=last;d++){
+    var dt=new Date(y,m,d);
+    html+=dayCell(y+'-'+pad(m+1)+'-'+pad(d),dt,tk,plans,limits,S.marks,manual);
+  }
+  var tail=(7-((offset+last)%7))%7;
+  for(var j=0;j<tail;j++) html+='<div class="cell empty"></div>';
+  el.grid.innerHTML=html;
+  var btns=el.grid.querySelectorAll('.cell[data-key]');
+  el.grid.classList.toggle('plan',uiMode()==='plan');
+  for(var b=0;b<btns.length;b++){
+    btns[b].addEventListener('click',function(){
+      var k=this.getAttribute('data-key');
+      if(uiMode()==='plan') toggleSel(k); else openSheet(k);
+    });
+  }
+}
+
+function renderSettings(){
+  el.setGoal.value=S.goal;
+  el.setWeekBase.value=weekBase();
+  el.weekBaseHint.textContent=S.weekBase===null?('월 목표 ÷ 잔업 주 수 자동 ('+hm(weekBase())+')'):'직접 지정';
+  el.setMaxDaily.value=S.maxDaily;
+  el.setThreshold.value=S.threshold;
+  var an=annRemain();
+  el.setAnnDays.value=num(r1(an.total/annDayH()));
+  el.setAnnHours.value=num(an.total);
+  el.annDayHint.textContent='연차 1일 = '+hm(annDayH());
+  el.annNote.textContent='잔여 '+an.text+' · 지금까지 쓴 '+hm(an.used)+' (연차·반차·시간연차만 차감, 보건휴가·휴무·공휴일은 차감 없음)';
+  el.setDayHours.value=S.dayHours;
+  el.setLunch.value=S.lunch;
+  el.setDefaultIn.value=S.defaultIn;
+  el.setDefaultOut.value=S.defaultOut;
+  el.setDefaultOutHint.textContent='출근 '+S.defaultIn+' + 소정 '+hm(S.dayHours)+' + 점심 '+hm(S.lunch);
+  el.setWorkStart.value=S.workStart;
+  el.setWorkEnd.value=S.workEnd;
+  var btns=el.otWeekdays.querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){
+    btns[i].classList.toggle('on',S.otWeekdays.indexOf(Number(btns[i].getAttribute('data-wd')))>=0);
+  }
+}
+
+function renderAll(){
+  var dirty=false;
+  if(pruneSel()) dirty=true;
+  if(uiMode()==='plan'&&ensureSel()) dirty=true;
+  if(dirty) save();
+  renderTop(); renderSummary(); renderGrid(); renderPunch(); renderPlanBar(); renderModeSeg();
+}
+
+/* ================= 모드 전환 · 계획 세우기 바 ================= */
+function renderModeSeg(){
+  var seg=q('modeSeg');
+  if(!seg) return;
+  var bs=seg.querySelectorAll('button');
+  for(var i=0;i<bs.length;i++){
+    var on=bs[i].getAttribute('data-mode')===uiMode();
+    bs[i].classList.toggle('on',on);
+    bs[i].setAttribute('aria-checked',on?'true':'false');
+  }
+}
+function renderPlanBar(){
+  var bar=q('planBar');
+  if(!bar) return;
+  var pm=(uiMode()==='plan');
+  bar.style.display=pm?'':'none';
+  if(!pm) return;
+  var keys=selKeys(), need=monthNeed(), n=keys.length;
+  q('planFit').textContent=hm(S.goal)+' 맞추기';
+  if(!n){
+    q('planSum').textContent='날짜를 탭해 잔업할 날을 골라요';
+    q('planNeed').textContent='목표까지 '+hm(need)+' 필요';
+  }else{
+    var per=Math.round(need/n*10)/10;
+    q('planSum').textContent=n+'일 선택 · 하루 약 '+hm(per);
+    q('planNeed').textContent=(need>0.001?'목표까지 '+hm(need)+' 필요':'목표를 채웠어요');
+  }
+}
+
+/* ================= 오늘 원터치 출퇴근 ================= */
+function nowHHMM(){
+  var d=new Date();
+  return pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function todayRec(){ return S.days[todayKey()]||{}; }
+function punchState(){
+  var r=todayRec();
+  if(r.in&&r.out) return 'done';
+  if(r.in) return 'in';
+  return 'none';
+}
+function renderPunch(){
+  var row=q('punchRow');
+  if(!row) return;
+  if(uiMode()==='plan'){ row.style.display='none'; return; }
+  var tk=todayKey(), d=parseKey(tk);
+  var show=(V.y===d.getFullYear()&&V.m===d.getMonth());
+  row.style.display=show?'':'none';
+  if(!show) return;
+  var r=todayRec(), st=punchState();
+  var txt='',label='출근 찍기',gray=false;
+  var head=(d.getMonth()+1)+'/'+d.getDate()+' ('+WD[d.getDay()]+')';
+  if(st==='none'){ txt=head+' · 아직 출근 전'; }
+  else if(st==='in'){ txt='출근 '+r.in+' · 퇴근을 찍으면 잔업이 계산돼요'; label='퇴근 찍기'; }
+  else{
+    var v=dayOt(tk);
+    txt='출근 '+r.in+' · 퇴근 '+r.out+(v!==null?' · 잔업 '+hm(v):'');
+    label='수정'; gray=true;
+  }
+  q('punchTxt').textContent=txt;
+  var b=q('punchBtn');
+  b.textContent=label;
+  b.className='pb'+(gray?' gray':'');
+}
+function punch(){
+  var tk=todayKey(), now=nowHHMM();
+  var r=S.days[tk]||{};
+  var st=punchState();
+  if(st==='done'){ openSheet(tk); return; }
+  if(st==='none'&&(r.mode||r.leave||isNum(r.ot)||r.in||r.out)){
+    if(!confirm('오늘 기록이 이미 있어요. 지금 시각('+now+')으로 출근을 새로 찍을까요?')) return;
+  }
+  var snap=JSON.stringify(r);
+  if(st==='none'){
+    delete r.leave; delete r.ot;
+    r.mode='time'; r.in=now; delete r.out;
+  }else{
+    delete r.leave;
+    r.mode='time'; r.out=now;
+  }
+  S.days[tk]=r; save(); renderAll();
+  toastAction((st==='none'?'출근 ':'퇴근 ')+now+' 기록',function(){
+    if(snap==='{}') delete S.days[tk]; else S.days[tk]=JSON.parse(snap);
+    save(); renderAll();
+  });
+}
+
+/* ================= 날짜 시트 (한 화면) ================= */
+function sheetModeDefault(k){
+  var r=S.days[k]||{};
+  if(r.leave||r.mode) return 'record';
+  if(manualPlan(k)!==null) return 'plan';
+  return k>todayKey()?'plan':'record';
+}
+function openSheet(k){
+  curKey=k;
+  var rec=S.days[k]||{};
+  var d=parseKey(k);
+  q('sheetTitle').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')'+(S.marks[k]?' · '+S.marks[k]:'');
+  sheetLeave=rec.leave||'연차';
+  sheetMode=sheetModeDefault(k);
+  paintSheet();
+  q('sheet').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function closeSheet(){
+  q('sheet').classList.remove('on');
+  document.body.style.overflow='';
+  curKey=null;
+}
+function sheetValue(){
+  var r=S.days[curKey]||{};
+  var hl=hourlyLeaveOf(curKey);
+  if(r.leave) return r.leave==='반차'?r1(-(S.dayHours/2)+hl):null;
+  if(r.mode==='ot'&&isNum(r.ot)) return r1(r.ot+hl);
+  if(r.mode==='time'&&r.in&&r.out){
+    var v=otFor(r.in,r.out);
+    return v===null?null:r1(v+hl);
+  }
+  return null;
+}
+function paintSheet(){
+  var k=curKey, r=S.days[k]||{};
+  var isOff=!!r.leave;
+  var planMode=(sheetMode==='plan'&&!isOff);
+  var info=planInfo(k);
+  var hl=hourlyLeaveOf(k);
+  var inT,outT,h=0,calc='',warn=false;
+
+  if(isOff){
+    inT=r.in||S.defaultIn; outT=r.out||defaultOutTime();
+    h=(r.leave==='반차')?r1(-(S.dayHours/2)+hl):0;
+    calc=(r.leave==='반차')
+      ? ('반차 · 근무 '+hm(S.dayHours/2)+(hl>0?' + 시간연차 '+hm(hl):'')+' = 잔업 <b>'+signedHM(h)+'</b>')
+      : (ESC(r.leave)+' · 근무·잔업 <b>0시간</b>');
+  }else if(planMode){
+    inT=info.in; h=info.h;
+    var o=outFor(inT,h);
+    outT=o.out; h=o.h;
+    calc='<b>'+inT+'</b> + 소정 '+hm(S.dayHours)+' + 점심 '+hm(S.lunch)+' + 계획 <b>'+hm(h)+'</b> = <b>'+outT+' 퇴근</b>';
+    if(o.clamped){ warn=true; calc+=' · '+S.workEnd+' 한도라 계획은 '+hm(h)+'까지예요'; }
+  }else{
+    var rec=hasWork(k)&&!isOff;
+    var directOt=(rec&&r.mode==='ot'&&isNum(r.ot)&&!r.in);
+    var pendingOut=(rec&&r.mode==='time'&&r.in&&!r.out);
+    inT=r.in||S.defaultIn;
+    if(r.out) outT=r.out;
+    else if(directOt) outT=outRaw(inT,r.ot);
+    else outT='';
+    h=sheetValue(); if(h===null) h=0;
+    if(pendingOut){
+      calc='출근 <b>'+inT+'</b>'+(hl>0?' · 시간연차 <b>'+hm(hl)+'</b>':'')+' · 퇴근을 넣으면 잔업이 계산돼요';
+    }else if(directOt){
+      calc=(hl>0)
+        ? ('근무 기준 잔업 <b>'+signedHM(r.ot)+'</b> + 시간연차 <b>'+hm(hl)+'</b> = 잔업 <b>'+signedHM(r1(r.ot+hl))+'</b>')
+        : ('잔업 <b>'+signedHM(h)+'</b>으로 직접 넣은 기록이에요');
+    }else{
+      var span=spanBetween(inT,outT||defaultOutTime());
+      var lunch=(span>=5)?S.lunch:0;
+      var net=r1(span-lunch);
+      var tot=r1(net+hl);
+      calc='<b>'+inT+'</b> → <b>'+(outT||defaultOutTime())+'</b> · '+hm(span)+' − 점심 '+hm(lunch)+' = 근무 '+hm(net)
+          +(hl>0?' + 시간연차 '+hm(hl)+' = '+hm(tot):'')
+          +' → 잔업 <b>'+signedHM(r1(tot-S.dayHours))+'</b>';
+    }
+    if(outT&&timeToH(outT)!==null&&timeToH(outT)>workEndH()+0.001) warn=true;
+  }
+
+  q('inTime').value=inT;
+  q('outTime').value=outT;
+  q('hlBlock').style.display=isOff?'none':'';
+  var hEl=q('hlVal');
+  hEl.value=hl>0?String(hl):'0';
+  hEl.className=hl>0?'':'zero';
+  var hc=q('hlChips').querySelectorAll('button');
+  for(var hi=0;hi<hc.length;hi++){
+    hc[hi].classList.toggle('on',Math.abs(Number(hc[hi].getAttribute('data-hl'))-hl)<0.001);
+  }
+  var otEl=q('otVal');
+  otEl.value=(h===0?'0':String(r1(h)));
+  otEl.className=(h<0?'neg':(h===0?'zero':''));
+  q('otLabel').textContent=planMode?'계획 잔업':'잔업';
+  var pill=q('planPill');
+  pill.style.display=planMode?'':'none';
+  if(planMode){ pill.textContent=info.manual?'수동':'자동'; pill.className='tag'+(info.manual?' man':''); }
+  q('calcLine').innerHTML=calc;
+  q('calcLine').className='calc'+(warn?' warn':'');
+
+  /* 퇴근 빠른 선택: 출근 + 소정 + 점심 + (0 · 1 · 2 · 3.5 · 한도) */
+  var inH=timeToH(inT); if(inH===null) inH=(timeToH(S.defaultIn)===null?8:timeToH(S.defaultIn));
+  var base=inH+S.dayHours+S.lunch;
+  var cap=Math.max(0,planMode?info.cap:Math.min(S.maxDaily,roomH(inT)));
+  var vals=[0,1,2,Math.min(3.5,cap),cap];
+  var seen={},ch='';
+  vals.forEach(function(c){
+    var t=hhmm(base+Math.round(c*4)/4);
+    if(seen[t]) return; seen[t]=1;
+    ch+='<button data-out="'+t+'" type="button"'+(t===outT?' class="on"':'')+'>'+t+'</button>';
+  });
+  q('outChips').innerHTML=ch;
+  var cbs=q('outChips').querySelectorAll('button');
+  for(var i=0;i<cbs.length;i++) cbs[i].addEventListener('click',function(){ applyOut(this.getAttribute('data-out')); });
+
+  /* 잔업일 여부 · 쉬는 날 */
+  var otDayOn=isOtDay(k,parseKey(k));
+  q('otDayChk').checked=otDayOn;
+  q('otDayLbl').textContent=otDayOn?'이 날은 잔업일':'이 날은 잔업일 아님';
+  var ls=q('leaveChips').querySelectorAll('button');
+  for(var j=0;j<ls.length;j++) ls[j].classList.toggle('sel',!!r.leave&&ls[j].getAttribute('data-leave')===r.leave);
+  q('workFields').classList.toggle('off',isOff);
+  q('workBackWrap').style.display=isOff?'flex':'none';
+
+  /* 계획 / 기록 */
+  var mp=q('modePill');
+  var canMode=!(isOff||r.mode);
+  mp.style.display=canMode?'':'none';
+  mp.textContent=planMode?'계획':'기록';
+  mp.className='mode'+(planMode?' plan':'');
+  q('planReset').style.display=(planMode&&info.manual)?'':'none';
+
+  var hint='';
+  if(isOff){
+    hint=(r.leave==='반차')
+      ? ('반차는 '+hm(S.dayHours/2)+' 근무로 보고 -'+hm(S.dayHours/2)+'으로 계산해요.')
+      : (josa(r.leave,'은','는')+' 근무·잔업 0으로 계산하고 이 주 배분에서 빼요.');
+  }else if(planMode){
+    var rule=weekRuleText(k);
+    hint=rule?('이번 주 목표 '+hm(rule.target)+' ÷ 잔업일 '+rule.days+'일 · 15분 단위로 고르게 나눠요.')
+             :'이 날은 잔업일이 아니에요. 필요하면 계획을 직접 넣을 수 있어요.';
+  }else if(r.mode==='ot'&&isNum(r.ot)&&!r.in){
+    hint='시간으로 직접 넣었어요. 출근·퇴근을 넣으면 그걸로 다시 계산해요.';
+  }else{
+    hint='시간연차는 근무 시간에 더해 8시간과 비교해요 · 숫자를 직접 고치면 0.5시간도 돼요.';
+  }
+  q('otHint').textContent=hint;
+
+  /* 안내 문구 */
+  var tip='',warn2=false;
+  var room=roomH(inT);
+  if(isOff){
+    tip=(r.leave==='반차')?('반차 · 근무 '+hm(S.dayHours/2)+'. 이 주 배분에서는 빠져요.')
+        :(josa(r.leave,'이라','라')+' 근무·잔업 0. 마이너스로 세지 않고 이 주 배분에서도 빼요.');
+  }else if(planMode){
+    if(h<=0.001) tip='계획 0시간 · 이 날은 계획이 없어요.';
+    else if(info.manual) tip='손으로 정한 계획이에요. 자동 배분에서 빼고 나머지 날에 다시 나눠요.';
+    else tip='자동 배분된 계획이에요. 잔업을 바꾸면 손으로 정한 계획이 돼요.';
+  }else{
+    var enteredOver=false;
+    if(r.mode==='time'&&r.in&&r.out){
+      var oH=timeToH(r.out),iH=timeToH(r.in);
+      if(oH!==null&&iH!==null){ if(oH<iH) oH+=24; enteredOver=oH>workEndH()+0.001; }
+    }
+    if(enteredOver){
+      tip='퇴근이 '+S.workEnd+'을 넘어요. 근무 가능 시간은 '+S.workStart+'~'+S.workEnd+'예요.';
+      warn2=true;
+    }else if(isOtDay(k,parseKey(k))){
+      tip='출근 시각과 잔업 시간을 넣으면 퇴근이 계산돼요. '+S.workEnd+'까지면 최대 +'+hm(Math.min(S.maxDaily,room))+'.';
+    }else{
+      tip='이 날은 잔업일이 아니에요. 계획을 직접 넣거나 아래에서 쉬는 날로 바꿀 수 있어요.';
+    }
+    if(room<=0.01){ tip=S.workEnd+'까지로는 잔업 시간이 없어요. 근무 시간대를 확인해 주세요.'; warn2=true; }
+  }
+  var tipEl=q('sheetTip');
+  tipEl.textContent=tip;
+  tipEl.className='tip'+(warn2?' warn':'');
+  q('sheetDel').style.display=S.days[k]?'':'none';
+  if(S.days[k]){
+    var hasBody=!!(r.mode||r.leave||isNum(r.ot)||r.plan!==undefined||r.otDay!==undefined||r.in||r.out||isNum(r.hourlyLeave));
+    q('sheetDel').textContent=hasBody?'이 날 기록 지우기':'이 날 스티커 지우기';
+  }
+
+  /* 쉬는 날로 바뀌면 그 날 계획을 옮길 곳 고르기 */
+  var mv=q('moveBox');
+  if(isOff&&isNum(r.moveH)&&r.moveH>0.001){
+    mv.style.display='';
+    q('moveQ').textContent='이 날 '+hm(r.moveH)+'을 어디로 옮길까요?';
+    var dd0=parseKey(k), ms0=weekModel(dd0.getFullYear(),dd0.getMonth()), wk0=null, tk0=todayKey();
+    for(var mi=0;mi<ms0.length;mi++){ if(ms0[mi].keys.indexOf(k)>=0){ wk0=ms0[mi]; break; } }
+    var mh='';
+    if(wk0){
+      wk0.week.days.forEach(function(wd){
+        var kk=ymd(wd);
+        if(kk===k||kk<tk0) return;
+        var rr=S.days[kk]||{};
+        if(rr.leave) return;
+        var isOt=(S.otWeekdays.indexOf(wd.getDay())>=0||rr.otDay===true);
+        mh+='<button type="button" data-mv="'+kk+'">'+(wd.getMonth()+1)+'/'+wd.getDate()+'('+WD[wd.getDay()]+')'+(isOt?'':' · 잔업 요일 아님')+'</button>';
+      });
+    }
+    q('moveChips').innerHTML=mh;
+    var mbs=q('moveChips').querySelectorAll('button');
+    for(var mj=0;mj<mbs.length;mj++){
+      mbs[mj].addEventListener('click',function(){ movePlanTo(this.getAttribute('data-mv')); });
+    }
+  }else{ mv.style.display='none'; }
+
+  var er=q('emojiRow'), es=er.querySelectorAll('button'), cur=dayEmoji(k);
+  for(var e=0;e<es.length;e++) es[e].classList.toggle('on',cur.indexOf(es[e].getAttribute('data-em'))>=0);
+}
+
+/* ---- 시트 편집 ---- */
+function planSet(h,inT){
+  if(!curKey) return;
+  var k=curKey, r=S.days[k]||{};
+  var inUse=inT||r.planIn||S.defaultIn;
+  var cap=Math.max(0,r1(Math.min(S.maxDaily,roomH(inUse))));
+  if(!isNum(h)) h=0;
+  var cut=false;
+  if(h<0){ h=0; cut=true; }
+  if(h>cap+0.001){ h=cap; cut=true; }
+  h=r1(Math.round(h*4)/4);
+  r.plan=h; r.planIn=inUse; delete r.planSrc;
+  S.days[k]=r; save(); paintSheet(); renderAll();
+  if(cut) toast(S.workEnd+' 한도까지라 '+hm(h)+'으로 맞췄어요');
+}
+function recordSetH(h){
+  if(!curKey) return;
+  var k=curKey, r=S.days[k]||{};
+  if(!isNum(h)) h=0;
+  var base=r1(h-hourlyLeaveOf(k));   /* 화면의 잔업은 시간연차를 포함 → 근무 기준으로 돌린다 */
+  if(base>12) base=12;
+  if(base<-S.dayHours) base=-S.dayHours;
+  var inT=q('inTime').value||S.defaultIn;
+  var o=outFor(inT,base);
+  delete r.leave; delete r.ot;
+  r.mode='time'; r.in=inT; r.out=o.out;
+  S.days[k]=r; save(); paintSheet(); renderAll();
+}
+function setHourlyLeave(v){
+  if(!curKey) return;
+  var k=curKey, r=S.days[k]||{};
+  if(!isNum(v)) v=0;
+  if(v<0) v=0;
+  if(v>8) v=8;
+  v=r1(Math.round(v*2)/2);            /* 0.5시간 단위까지만 */
+  if(v>0) r.hourlyLeave=v; else delete r.hourlyLeave;
+  if(Object.keys(r).length) S.days[k]=r; else delete S.days[k];
+  save(); paintSheet(); renderAll();
+}
+function applyIn(t){
+  if(!curKey||!t) return;
+  var k=curKey, r=S.days[k]||{};
+  if(sheetMode==='plan'&&!r.leave){ planSet(planInfo(k).h,t); return; }
+  var h=sheetValue(); if(h===null) h=0;
+  var keepOut=(r.mode==='time'&&r.in&&!r.out);
+  var o=outFor(t,r1(h-hourlyLeaveOf(k)));
+  r.mode='time'; r.in=t;
+  if(keepOut) delete r.out; else r.out=o.out;
+  delete r.leave; delete r.ot;
+  S.days[k]=r; save(); paintSheet(); renderAll();
+}
+function applyOut(t){
+  if(!curKey||!t) return;
+  var k=curKey, r=S.days[k]||{};
+  var inT=q('inTime').value||S.defaultIn;
+  var h=otFor(inT,t);
+  if(h===null) return;
+  if(sheetMode==='plan'&&!r.leave){
+    var cap=Math.max(0,r1(Math.min(S.maxDaily,roomH(inT))));
+    var cut=false,short=false;
+    if(h<0){ h=0; short=true; }
+    if(h>cap+0.001){ h=cap; cut=true; }
+    h=r1(Math.round(h*4)/4);
+    r.plan=h; r.planIn=inT;
+    delete r.planSrc;
+    S.days[k]=r; save(); paintSheet(); renderAll();
+    if(short) toast('소정근무보다 짧아 계획 0시간으로 맞췄어요');
+    else if(cut) toast('퇴근 '+t+'은 '+S.workEnd+' 한도를 넘어 '+hm(h)+'으로 맞췄어요');
+    return;
+  }
+  r.mode='time'; r.in=inT; r.out=t;
+  delete r.leave; delete r.ot;
+  S.days[k]=r; save(); paintSheet(); renderAll();
+}
+function bump(delta){
+  if(!curKey) return;
+  if(sheetMode==='plan'&&!(S.days[curKey]||{}).leave){
+    planSet(r1(planInfo(curKey).h+delta),planInfo(curKey).in);
+  }else{
+    var cur=sheetValue(); if(cur===null) cur=0;
+    recordSetH(r1(cur+delta));
+  }
+}
+function resetPlan(){
+  var k=curKey; if(!k||!S.days[k]) return;
+  var r=S.days[k];
+  delete r.plan; delete r.planIn; delete r.planSrc;
+  if(Object.keys(r).length) S.days[k]=r; else delete S.days[k];
+  save(); paintSheet(); renderAll(); toast('자동 배분으로 되돌렸어요');
+}
+function toggleMode(){
+  if(!curKey) return;
+  var k=curKey, r=S.days[k]||{};
+  if(r.leave||r.mode) return;
+  if(sheetMode==='plan'){
+    var info=planInfo(k);
+    var o=outFor(info.in,info.h);
+    r.mode='time'; r.in=info.in; r.out=o.out;
+    delete r.plan; delete r.planIn; delete r.planSrc;
+    S.days[k]=r; sheetMode='record';
+    save(); paintSheet(); renderAll(); toast('실제 기록으로 바꿨어요');
+  }else{
+    sheetMode='plan'; paintSheet(); toast('계획으로 바꿨어요');
+  }
+}
+function setLeave(type){
+  if(!curKey) return;
+  var k=curKey, r=S.days[k]||{};
+  if(!r.leave&&(r.mode||isNum(r.ot))){
+    if(!confirm('이 날 실제 기록을 지우고 쉬는 날로 바꿀까요?')){ paintSheet(); return; }
+  }
+  var keepMove=(!!r.leave&&(r.movedTo!==undefined||isNum(r.moveH)));
+  if(!keepMove){
+    var man=manualPlan(k);
+    var before=(man!==null)?man:r1(baseShare(k)||0);
+    delete r.moveH; delete r.movedTo;
+    if(before>0.001) r.moveH=r1(before);
+  }
+  r.leave=type;
+  delete r.mode; delete r.ot; delete r.in; delete r.out; delete r.plan; delete r.planIn; delete r.planSrc;
+  if(type!=='반차') delete r.hourlyLeave;   /* 전일 휴가에는 시간연차를 같이 두지 않는다 */
+  S.days[k]=r; sheetMode='record';
+  save(); paintSheet(); renderAll();
+}
+function backToWork(){
+  if(!curKey) return;
+  var k=curKey, r=S.days[k]||{};
+  if(r.movedTo&&S.days[r.movedTo]){
+    var t=S.days[r.movedTo];
+    delete t.plan; delete t.planIn; delete t.planSrc;
+    if(Object.keys(t).length) S.days[r.movedTo]=t; else delete S.days[r.movedTo];
+  }
+  delete r.movedTo; delete r.moveH; delete r.leave;
+  if(Object.keys(r).length) S.days[k]=r; else delete S.days[k];
+  sheetMode=sheetModeDefault(k);
+  save(); paintSheet(); renderAll();
+}
+/* 쉬는 날이 된 날의 계획을 같은 주 다른 날로 옮긴다 (옮긴 값은 수동 계획) */
+function movePlanTo(t2){
+  if(!curKey||!t2) return;
+  var k=curKey, r=S.days[k]||{};
+  var h=r1(r.moveH||0);
+  if(h<=0.001||t2===k) return;
+  var t=S.days[t2]||{};
+  if(t.leave){ toast('그 날은 쉬는 날이에요'); return; }
+  if(t2<todayKey()){ toast('지난 날로는 옮길 수 없어요'); return; }
+  var cur=(manualPlan(t2)!==null)?manualPlan(t2):r1(baseShare(t2)||0);
+  var cap=planCap(t2);
+  var add=Math.min(h,Math.max(0,r1(cap-cur)));
+  if(add<=0.001){ toast('그 날은 '+S.workEnd+' 한도까지 이미 찼어요'); return; }
+  t.plan=r1(cur+add);
+  delete t.planSrc;
+  if(!t.planIn) t.planIn=S.defaultIn;
+  S.days[t2]=t;
+  r.movedTo=t2;
+  if(add<h-0.001){ r.moveH=r1(h-add); toast('하루 상한까지라 '+hm(add)+'만 옮겼어요'); }
+  else{ delete r.moveH; toast((Number(t2.slice(5,7)))+'/'+(Number(t2.slice(8,10)))+'로 '+hm(add)+' 옮겼어요'); }
+  S.days[k]=r; save(); paintSheet(); renderAll();
+}
+function toggleEmoji(em){
+  if(!curKey) return;
+  var k=curKey, r=S.days[k]||{};
+  var arr=Array.isArray(r.emoji)?r.emoji.slice():[];
+  var i=arr.indexOf(em);
+  if(i>=0) arr.splice(i,1);
+  else { if(arr.length>=4) arr.shift(); arr.push(em); }
+  if(arr.length) r.emoji=arr; else delete r.emoji;
+  if(Object.keys(r).length) S.days[k]=r; else delete S.days[k];
+  save(); paintSheet(); renderAll();
+}
+
+/* ================= 시작 · 이벤트 ================= */
+function initEls(){
+  el.monthLbl=q('monthLbl');
+  el.mTotal=q('mTotal'); el.mTotalWrap=el.mTotal; el.mStatus=q('mStatus');
+  el.mFill=q('mFill'); el.mTick=q('mTick'); el.mGoalLine=q('mGoalLine'); el.mTickLine=q('mTickLine');
+  el.mExcess=q('mExcess');
+  el.mAnn=q('mAnn'); el.mFc=q('mFc');
+  el.grid=q('grid');
+  el.setGoal=q('setGoal'); el.setWeekBase=q('setWeekBase');
+  el.weekBaseHint=q('weekBaseHint'); el.setMaxDaily=q('setMaxDaily'); el.setThreshold=q('setThreshold');
+  el.setDayHours=q('setDayHours'); el.setLunch=q('setLunch'); el.setDefaultIn=q('setDefaultIn');
+  el.setAnnDays=q('setAnnDays'); el.setAnnHours=q('setAnnHours'); el.annDayHint=q('annDayHint'); el.annNote=q('annNote');
+  el.setDefaultOut=q('setDefaultOut'); el.setDefaultOutHint=q('setDefaultOutHint');
+  el.punchRow=q('punchRow'); el.punchTxt=q('punchTxt'); el.punchBtn=q('punchBtn');
+  el.setWorkStart=q('setWorkStart'); el.setWorkEnd=q('setWorkEnd');
+  el.otWeekdays=q('otWeekdays');
+}
+
+function toastAction(msg,undo){
+  var t=q('toast'), u=q('toastUndo');
+  q('toastMsg').textContent=msg;
+  if(undo){
+    u.style.display='';
+    u.onclick=function(){ u.style.display='none'; t.classList.remove('on'); undo(); toast('되돌렸어요'); };
+  }else{ u.style.display='none'; u.onclick=null; }
+  t.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t=setTimeout(function(){ t.classList.remove('on'); },undo?4500:1700);
+}
+function toast(msg){ toastAction(msg,null); }
+
+function bind(){
+  q('prevM').addEventListener('click',function(){ V.m--; if(V.m<0){V.m=11;V.y--;} renderAll(); });
+  q('nextM').addEventListener('click',function(){ V.m++; if(V.m>11){V.m=0;V.y++;} renderAll(); });
+  q('sheetClose').addEventListener('click',closeSheet);
+  q('sheet').addEventListener('click',function(e){ if(e.target===q('sheet')) closeSheet(); });
+
+  /* 설정 시트: 상단 ⚙️로만 열린다 */
+  function openSetSheet(){
+    renderSettings();
+    q('setSheet').classList.add('on');
+    q('setPanel').scrollTop=0;
+    document.body.style.overflow='hidden';
+  }
+  function closeSetSheet(){
+    q('setSheet').classList.remove('on');
+    document.body.style.overflow='';
+  }
+  q('btnSettings').addEventListener('click',openSetSheet);
+  q('setSheetDone').addEventListener('click',function(){ closeSetSheet(); toast('저장했어요'); });
+  q('setSheet').addEventListener('click',function(e){ if(e.target===q('setSheet')) closeSetSheet(); });
+  q('sheetSave').addEventListener('click',function(){ closeSheet(); toast('저장했어요'); });
+  q('sheetDel').addEventListener('click',function(){
+    if(!curKey) return;
+    delete S.days[curKey]; save(); closeSheet(); renderAll(); toast('지웠어요');
+  });
+
+  var leaveBtns=q('leaveChips').querySelectorAll('button');
+  for(var j=0;j<leaveBtns.length;j++){
+    leaveBtns[j].addEventListener('click',function(){ setLeave(this.getAttribute('data-leave')); });
+  }
+  q('workBack').addEventListener('click',backToWork);
+  q('modePill').addEventListener('click',toggleMode);
+  q('planReset').addEventListener('click',resetPlan);
+  q('inTime').addEventListener('change',function(){ applyIn(this.value); });
+  q('outTime').addEventListener('change',function(){ applyOut(this.value); });
+  q('otPlus').addEventListener('click',function(){ bump(0.25); });
+  q('otMinus').addEventListener('click',function(){ bump(-0.25); });
+  q('otVal').addEventListener('change',function(){
+    if(!curKey) return;
+    var v=Number(String(this.value).replace(',','.'));
+    if(!isFinite(v)){ paintSheet(); return; }
+    if(sheetMode==='plan'&&!(S.days[curKey]||{}).leave) planSet(v,planInfo(curKey).in);
+    else recordSetH(v);
+  });
+  /* 시간연차 — 빠른 버튼 + 1시간 스텝 (숫자를 직접 고치면 0.5도 가능) */
+  q('hlPlus').addEventListener('click',function(){ setHourlyLeave(hourlyLeaveOf(curKey||'')+1); });
+  q('hlMinus').addEventListener('click',function(){ setHourlyLeave(hourlyLeaveOf(curKey||'')-1); });
+  q('hlVal').addEventListener('change',function(){
+    if(!curKey) return;
+    var v=Number(String(this.value).replace(',','.'));
+    if(!isFinite(v)){ paintSheet(); return; }
+    setHourlyLeave(v);
+  });
+  var hlQuick='';
+  [0,1,2,3,4,5,6,7,8].forEach(function(v){
+    hlQuick+='<button type="button" data-hl="'+v+'">'+(v?num(v)+'h':'없음')+'</button>';
+  });
+  q('hlChips').innerHTML=hlQuick;
+  var hbs=q('hlChips').querySelectorAll('button');
+  for(var hb=0;hb<hbs.length;hb++){
+    hbs[hb].addEventListener('click',function(){ setHourlyLeave(Number(this.getAttribute('data-hl'))); });
+  }
+  q('otDayChk').addEventListener('change',function(){
+    if(!curKey) return;
+    var r=S.days[curKey]||{};
+    r.otDay=this.checked;
+    S.days[curKey]=r; save(); paintSheet(); renderAll();
+  });
+  q('punchBtn').addEventListener('click',punch);
+  var mbs=q('modeSeg').querySelectorAll('button');
+  for(var mi=0;mi<mbs.length;mi++){
+    mbs[mi].addEventListener('click',function(){ setUiMode(this.getAttribute('data-mode')); });
+  }
+  q('planFit').addEventListener('click',fitPlan);
+  q('planResetSel').addEventListener('click',resetSel);
+  q('moveAuto').addEventListener('click',function(){
+    if(!curKey) return;
+    var r=S.days[curKey]||{};
+    delete r.moveH; delete r.movedTo;
+    if(Object.keys(r).length) S.days[curKey]=r;
+    save(); paintSheet(); renderAll(); toast('자동 배분에 맡겼어요');
+  });
+
+  /* 스티커 줄 */
+  var emHtml='';
+  EMOJIS.forEach(function(em){ emHtml+='<button type="button" data-em="'+em+'">'+em+'</button>'; });
+  q('emojiRow').innerHTML=emHtml;
+  var es=q('emojiRow').querySelectorAll('button');
+  for(var e=0;e<es.length;e++){
+    es[e].addEventListener('click',function(){ toggleEmoji(this.getAttribute('data-em')); });
+  }
+
+  function bindNum(id,key,min){
+    q(id).addEventListener('change',function(){
+      var v=Number(this.value);
+      if(!isFinite(v)) return;
+      if(min!==undefined&&v<min) v=min;
+      S[key]=v; save(); renderAll(); renderSettings();
+    });
+  }
+  bindNum('setGoal','goal',0);
+  bindNum('setMaxDaily','maxDaily',0.25);
+  bindNum('setThreshold','threshold',0);
+  function bindMeasured(id,key,min){
+    q(id).addEventListener('change',function(){
+      var v=Number(this.value);
+      if(!isFinite(v)) return;
+      if(v<min) v=min;
+      S[key]=v; syncDefaultOut(); save(); renderAll(); renderSettings();
+    });
+  }
+  bindMeasured('setDayHours','dayHours',1);
+  bindMeasured('setLunch','lunch',0);
+  /* 보유 연차 — 일 ↔ 시간을 서로 맞춰 준다 */
+  q('setAnnDays').addEventListener('change',function(){
+    var v=Number(String(this.value).replace(',','.'));
+    if(!isFinite(v)||v<0) { renderSettings(); return; }
+    S.annH=r1(v*annDayH()); save(); renderAll(); renderSettings();
+  });
+  q('setAnnHours').addEventListener('change',function(){
+    var v=Number(String(this.value).replace(',','.'));
+    if(!isFinite(v)||v<0) { renderSettings(); return; }
+    S.annH=r1(v); save(); renderAll(); renderSettings();
+  });
+  q('setWeekBase').addEventListener('change',function(){
+    var v=Number(this.value);
+    if(!isFinite(v)||v<=0){ S.weekBase=null; } else S.weekBase=v;
+    save(); renderAll(); renderSettings();
+  });
+  q('btnWeekAuto').addEventListener('click',function(){
+    S.weekBase=null; save(); renderAll(); renderSettings(); toast('월 목표 ÷ 잔업 주 수로 계산해요');
+  });
+  function bindTime(id,key){
+    q(id).addEventListener('change',function(){
+      if(/^\d{2}:\d{2}$/.test(this.value)){ S[key]=this.value; save(); renderAll(); }
+    });
+  }
+  q('setDefaultIn').addEventListener('change',function(){
+    if(!/^\d{2}:\d{2}$/.test(this.value)) return;
+    S.defaultIn=this.value; syncDefaultOut(); save(); renderAll(); renderSettings();
+  });
+  q('setDefaultOut').addEventListener('change',function(){
+    if(!/^\d{2}:\d{2}$/.test(this.value)) return;
+    var span=spanH(S.defaultIn,this.value);
+    var dh=r1(span-S.lunch);
+    if(dh<1) dh=1;
+    S.dayHours=dh; syncDefaultOut(); save(); renderAll(); renderSettings();
+  });
+  bindTime('setWorkStart','workStart');
+  bindTime('setWorkEnd','workEnd');
+
+  var wdHtml='';
+  for(var w=0;w<7;w++){
+    wdHtml+='<button data-wd="'+w+'" type="button">'+WD[w]+'</button>';
+  }
+  el.otWeekdays.innerHTML=wdHtml;
+  var wb=el.otWeekdays.querySelectorAll('button');
+  for(var z=0;z<wb.length;z++){
+    wb[z].addEventListener('click',function(){
+      var wd=Number(this.getAttribute('data-wd'));
+      var i=S.otWeekdays.indexOf(wd);
+      if(i>=0) S.otWeekdays.splice(i,1); else S.otWeekdays.push(wd);
+      S.otWeekdays.sort(function(a,b){return a-b;});
+      save(); renderAll(); renderSettings();
+    });
+  }
+
+  q('btnExport').addEventListener('click',function(){
+    var data=JSON.stringify({app:'workcal',version:1,exportedAt:new Date().toISOString(),state:S},null,2);
+    var blob=new Blob([data],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='근태캘린더_백업_'+todayKey()+'.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1200);
+    toast('파일로 내보냈어요');
+  });
+  q('btnImport').addEventListener('click',function(){ q('fileImport').click(); });
+  q('fileImport').addEventListener('change',function(){
+    var f=this.files&&this.files[0];
+    if(!f) return;
+    var fr=new FileReader();
+    fr.onload=function(){
+      try{
+        var o=JSON.parse(fr.result);
+        S=sanitize(o&&o.state?o.state:o);
+        migrate();
+        save(); renderAll(); renderSettings(); toast('불러왔어요');
+      }catch(e){ toast('파일을 읽을 수 없어요'); }
+    };
+    fr.readAsText(f);
+    this.value='';
+  });
+  q('btnResetMonth').addEventListener('click',function(){
+    if(!confirm((V.m+1)+'월 기록을 모두 지울까요?')) return;
+    var y=V.y,m=V.m,last=new Date(y,m+1,0).getDate();
+    for(var d=1;d<=last;d++) delete S.days[y+'-'+pad(m+1)+'-'+pad(d)];
+    save(); renderAll(); toast('이 달 기록을 지웠어요');
+  });
+  q('btnResetAll').addEventListener('click',function(){
+    if(!confirm('모든 기록과 설정을 처음 상태로 되돌릴까요?')) return;
+    S=clone(DEFAULTS); S.seed2=1; save(); renderAll(); renderSettings(); toast('처음 상태로 돌렸어요');
+  });
+}
+
+/* URL로 하루 기록 넣기:
+   ?date=2026-12-02&in=07:30&out=19:00  /  ?date=...&ot=2.5  /  ?date=...&leave=연차  /  ?date=...&hl=5 */
+function applyUrl(){
+  var qs;
+  try{ qs=new URLSearchParams(location.search); }catch(e){ return false; }
+  var k=qs.get('date');
+  if(!k||!/^\d{4}-\d{2}-\d{2}$/.test(k)) return false;
+  var r=S.days[k]||{};
+  var lv=qs.get('leave');
+  var hlv=qs.get('hl');
+  if(lv){
+    r.leave=LEAVE_TYPES.indexOf(lv)>=0?lv:'연차';
+    delete r.mode; delete r.ot; delete r.in; delete r.out; delete r.plan; delete r.planIn; delete r.hourlyLeave;
+  }else if(hlv!==null&&hlv!==''){
+    var hn=Number(hlv);
+    if(!isFinite(hn)||hn<0) return false;
+    hn=Math.min(8,r1(hn));
+    if(hn>0) r.hourlyLeave=hn; else delete r.hourlyLeave;
+  }else if(qs.get('plan')!==null&&qs.get('plan')!==''){
+    var pv=Number(qs.get('plan'));
+    if(!isFinite(pv)) return false;
+    r.plan=Math.max(0,pv); delete r.leave; delete r.planSrc;
+  }else if(qs.get('ot')!==null&&qs.get('ot')!==''){
+    var n=Number(qs.get('ot'));
+    if(!isFinite(n)) return false;
+    r.mode='ot'; r.ot=n; delete r.leave;
+  }else if(qs.get('in')&&qs.get('out')){
+    r.mode='time'; r.in=qs.get('in'); r.out=qs.get('out'); delete r.leave;
+  }else{
+    return false;
+  }
+  S.days[k]=r; save();
+  var d=parseKey(k); V={y:d.getFullYear(),m:d.getMonth()};
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+  return true;
+}
+
+loadState();
+initEls();
+bind();
+var urlApplied=applyUrl();
+renderAll();
+renderSettings();
+if(urlApplied) toast('기록을 넣었어요');
+
+window.__wc={
+  state:function(){return S;},
+  view:function(){return V;},
+  hm:hm, signedHM:signedHM, cellHM:cellHM, planHM:planHM,
+  dayOt:dayOt,
+  hourlyLeave:hourlyLeaveOf,
+  setHourlyLeave:setHourlyLeave,
+  annUsed:annUsed,
+  ann:annRemain,
+  forecast:function(){return monthForecast(V.y,V.m);},
+  isOtDay:isOtDay,
+  roomH:roomH,
+  dayCap:dayCap,
+  weeks:function(){return weekModel(V.y,V.m);},
+  totals:function(){return monthTotals(V.y,V.m);},
+  plannedFor:plannedFor,
+  planInfo:planInfo,
+  autoPlanOf:autoPlanOf,
+  autoWeekTarget:autoWeekTarget,
+  mode:function(){return sheetMode;},
+  uiMode:uiMode,
+  sel:selKeys,
+  need:monthNeed,
+  capForDay:capForDay,
+  fit:fitPlan,
+  toggleSel:toggleSel,
+  emoji:dayEmoji,
+  outFor:outFor,
+  otFor:otFor,
+  open:openSheet
+};
+})();
+</script>
+</body>
+</html>
