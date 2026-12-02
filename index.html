@@ -1614,7 +1614,8 @@ function paintSheet(){
   var vals=[0,1,2,Math.min(3.5,cap),cap];
   var seen={},ch='';
   vals.forEach(function(c){
-    var t=hhmm(base+Math.round(c*4)/4);
+    var add=(Math.abs(c-cap)<0.0001)?c:Math.round(c*4)/4;   /* 한도 칸은 제외시간 때문에 생긴 분까지 그대로 */
+    var t=hhmm(base+add);
     if(seen[t]) return; seen[t]=1;
     ch+='<button data-out="'+t+'" type="button"'+(t===outT?' class="on"':'')+'>'+t+'</button>';
   });
