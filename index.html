@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="근태 캘린더">
 <meta name="format-detection" content="telephone=no">
-<meta name="description" content="출퇴근 시각과 잔업 시간을 기록하고, 주별 목표 이월과 14시간 초과 수당을 자동으로 계산하는 달력">
+<meta name="description" content="출퇴근 시각과 잔업 시간을 기록하고, 주별 목표 이월과 12시간 초과 수당을 자동으로 계산하는 달력">
 <title>근태 캘린더</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%232E5BD7'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='9' stroke-linejoin='round'%3E%3Crect x='40' y='48' width='100' height='88' rx='14'/%3E%3Cpath d='M40 74h100'/%3E%3Cpath d='M62 32v24M118 32v24' stroke-linecap='round'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='60' cy='92' r='7'/%3E%3Ccircle cx='90' cy='92' r='7'/%3E%3Ccircle cx='120' cy='92' r='7'/%3E%3Ccircle cx='60' cy='116' r='7'/%3E%3Ccircle cx='90' cy='116' r='7'/%3E%3C/g%3E%3Ccircle cx='120' cy='116' r='9' fill='%23FFD678'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
@@ -348,7 +348,7 @@
     <div class="barbox">
       <div class="bar"><i id="mFill"></i><span class="tick" id="mTick"></span></div>
     </div>
-    <div class="bar-sub"><span id="mGoalLine">목표 30시간</span><span id="mTickLine">수당 기준 14시간</span></div>
+    <div class="bar-sub"><span id="mGoalLine">목표 30시간</span><span id="mTickLine">수당 기준 12시간</span></div>
     <div class="metrics">
       <div><span>수당 구간</span><b id="mExcess">0시간</b></div>
     </div>
@@ -501,7 +501,8 @@ var DEFAULTS={
   goal:30,           // 월 목표 잔업 시간
   weekBase:null,     // null이면 goal/4 자동
   maxDaily:6,        // 하루 계획 상한 (근무 가능 시간대가 더 짧으면 그쪽 기준)
-  threshold:14,      // 월 수당 기준
+  threshold:12,      // 월 수당 기준
+  thFix:0,           // 옛 저장본의 수당 기준(14시간)을 12시간으로 한 번만 옮겼는지
   dayHours:8,        // 소정근무
   lunch:1,           // 점심
   defaultIn:'08:00', // 기본 출근 시각
@@ -611,6 +612,7 @@ function sanitize(o){
     if(isNum(o[k])) out[k]=o[k];
   });
   if(isNum(o.annH)&&o.annH>=0) out.annH=r1(o.annH);
+  if(o.thFix===1) out.thFix=1;
   if(o.weekBase===null||isNum(o.weekBase)) out.weekBase=o.weekBase;
   ['defaultIn','defaultOut','workStart','workEnd'].forEach(function(k){
     if(typeof o[k]==='string'&&/^\d{2}:\d{2}$/.test(o[k])) out[k]=o[k];
@@ -697,6 +699,11 @@ function migrate(){
       if(!S.days[k]) S.days[k]=clone(SEED2[k]);
     });
     S.seed2=1; dirty=true;
+  }
+  /* 수당 기준 기본값 14→12: 옛 저장본이 옛 기본값 그대로면 한 번만 12로 옮긴다 */
+  if(S.thFix!==1){
+    if(S.threshold===14) S.threshold=12;
+    S.thFix=1; dirty=true;
   }
   /* 3차: 12/1은 그 날 기록을 그대로 두고 hourlyLeave만 없을 때 5시간을 붙인다 */
   if(S.seed3!==1){
