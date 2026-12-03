@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
+<!-- build 2026-12-04: 시간연차를 당일 근무시간에 합산해 표시(dayWorkOf) -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -728,17 +729,19 @@ function spanH(inS,outS){
 }
 function workStartH(){var v=timeToH(S.workStart);return v===null?6:v;}
 function workEndH(){var v=timeToH(S.workEnd);return v===null?22:v;}
-/* 기준 출근시각으로 그날 잔업이 가능한 최대 시간 */
-function roomH(inTime,exclH){
+/* 기준 출근시각으로 그날 잔업이 가능한 최대 시간
+   시간연차(hlH)를 쓰면 그 시간만큼 소정근무가 줄어 잔업 가능 시간이 그만큼 늘어난다 */
+function roomH(inTime,exclH,hlH){
   var inH=timeToH(inTime);
   if(inH===null) inH=timeToH(S.defaultIn);
   if(inH===null) inH=7.5;
   var ex=(isNum(exclH)&&exclH>0)?exclH:0;
-  var otStart=inH+S.dayHours+S.lunch+ex;
+  var hl=(isNum(hlH)&&hlH>0)?Math.min(S.dayHours,hlH):0;
+  var otStart=inH+Math.max(0,S.dayHours-hl)+S.lunch+ex;
   return Math.max(0,r1(workEndH()-otStart));
 }
-function dayCap(inTime,exclH){
-  return Math.min(S.maxDaily,roomH(inTime,exclH));
+function dayCap(inTime,exclH,hlH){
+  return Math.min(S.maxDaily,roomH(inTime,exclH,hlH));
 }
 /* ===== 기본 출퇴근 짝 ===== */
 function syncDefaultOut(){
@@ -751,11 +754,12 @@ function defaultOutTime(){
   if(/^\d{2}:\d{2}$/.test(S.defaultOut||'')) return S.defaultOut;
   return syncDefaultOut();
 }
-/* 출근 + 잔업 → 퇴근 (22:00 한도에서 자름) */
-function outFor(inT,h,exclH){
+/* 출근 + 잔업 → 퇴근 (22:00 한도에서 자름). 시간연차(hlH)만큼은 일찍 퇴근해도 된다 */
+function outFor(inT,h,exclH,hlH){
   var inH=timeToH(inT);
   if(inH===null) inH=(timeToH(S.defaultIn)===null?8:timeToH(S.defaultIn));
-  var base=inH+S.dayHours+S.lunch+((isNum(exclH)&&exclH>0)?exclH:0);
+  var hl=(isNum(hlH)&&hlH>0)?Math.min(S.dayHours,hlH):0;
+  var base=inH+Math.max(0,S.dayHours-hl)+S.lunch+((isNum(exclH)&&exclH>0)?exclH:0);
   var hh=isNum(h)?h:0;
   var raw=base+hh, out=raw, clamped=false;
   if(raw>workEndH()+0.001){ out=workEndH(); clamped=true; hh=r1(workEndH()-base); if(hh<0) hh=0; }
@@ -795,7 +799,7 @@ function manualPlan(k){
   return isNum(r.plan)?r1(r.plan):null;
 }
 function planCap(k){
-  return Math.max(0,r1(Math.min(S.maxDaily,roomH(planInOf(k),exclOf(k)))));
+  return Math.max(0,r1(Math.min(S.maxDaily,roomH(planInOf(k),exclOf(k),hourlyLeaveOf(k)))));
 }
 /* ===== 실입력 · 계획 세우기 ===== */
 function uiMode(){ return S.uiMode==='plan'?'plan':'record'; }
@@ -946,25 +950,38 @@ function exclMinutesOf(k){
 }
 /* 제외시간(시간 단위, 소수) */
 function exclOf(k){ return r1(exclMinutesOf(k)/60); }
-/* 그날의 잔업(부호 있음). 근무 기록이 없으면 null
-   인정 근무 = 실제 근무(점심 제외) + 시간연차 → 소정근무와의 차이 */
-function dayOt(k){
+/* 그날의 근무시간 — 한 곳에서만 계산해 화면(근무·잔업)과 합계가 서로 다른 값을 보이지 않게 한다.
+   인정 근무 = 실제 근무(점심·제외시간 차감) + 시간연차
+   돌려주는 값 {real:실근무, hl:시간연차, total:근무 합계, kind:'time'|'ot'|'half'|'hl'}
+   근무 기록이 없는 날은 null */
+function dayWorkOf(k){
   var r=S.days[k];
   if(!r) return null;
   var hl=hourlyLeaveOf(k);
   if(r.leave){
-    if(r.leave==='반차') return r1(-(S.dayHours/2)+hl);   // 반차는 반나절 근무로 본다
-    return null;                                          // 연차·휴무·공휴일·보건휴가는 0 (마이너스로 세지 않음)
+    if(r.leave==='반차') return {real:r1(S.dayHours/2), hl:hl, total:r1(S.dayHours/2+hl), kind:'half'};
+    return null;                                          // 연차·휴무·공휴일·보건휴가는 근무 0
   }
-  if(r.mode==='ot'&&isNum(r.ot)) return r1(r.ot+hl);   // 직접 넣은 잔업은 그 값 그대로(제외시간을 또 빼지 않는다)
+  if(r.mode==='ot'&&isNum(r.ot)) return {real:r1(S.dayHours+r.ot), hl:hl, total:r1(S.dayHours+r.ot+hl), kind:'ot'};
   if(r.mode==='time'&&r.in&&r.out){
     var span=spanH(r.in,r.out);
     var net=span-(span>=5?S.lunch:0);   // 4시간 근무면 점심을 빼지 않는다
     var ex=exclOf(k);
     if(ex>0) net=r1(net-ex);            // 제외시간(시·분 그대로)
-    return r1(net+hl-S.dayHours);
+    var real=r1(net);
+    return {real:real, hl:hl, total:r1(real+hl), kind:'time'};
   }
-  return null;                            // 실제 근무 기록이 없으면 시간연차만으로 계산하지 않는다
+  /* 출퇴근 시각 없이 시간연차만 넣은 날: 근무는 시간연차만큼으로 본다 */
+  if(hl>0) return {real:0, hl:hl, total:hl, kind:'hl'};
+  return null;
+}
+/* 그날의 잔업(부호 있음). 근무 기록이 없으면 null
+   인정 근무(dayWorkOf) − 소정근무 */
+function dayOt(k){
+  var w=dayWorkOf(k);
+  if(!w) return null;
+  if(w.kind==='hl') return null;   // 시간연차만 있는 날은 소정근무에서 마이너스로 세지 않는다(근무로만 표시)
+  return r1(w.total-S.dayHours);
 }
 function isOtDay(k,d){
   var r=S.days[k];
@@ -985,7 +1002,7 @@ function overWindow(k){
   if(r.mode==='ot'&&isNum(r.ot)){
     var inH2=timeToH(S.defaultIn);
     if(inH2===null) return false;
-    return inH2+S.dayHours+S.lunch+r.ot>workEndH()+0.001;
+    return inH2+Math.max(0,S.dayHours-hourlyLeaveOf(k))+S.lunch+r.ot>workEndH()+0.001;
   }
   return false;
 }
@@ -1286,6 +1303,7 @@ function dayCell(k,d,todayK,plans,limits,marks,manual){
   var inner='', aria=d.getDate()+'일';
   var hl=hourlyLeaveOf(k);
   var hlTxt=hl>0?('연'+num(hl)+'h'):'';
+  var titleTxt='';
   var em=dayEmoji(k);
   if(em.length){
     var shown=em.slice(0,2).join('');
@@ -1315,15 +1333,17 @@ function dayCell(k,d,todayK,plans,limits,marks,manual){
     var inlineHl=(hlTxt&&(ov||mk))?('<i class="hl">'+hlTxt+'</i>'):'';
     inner+='<div class="v '+c+'">'+cellHM(v)+inlineHl+'</div>';
     cls+=' has';
-    aria+=' 잔업 '+hm(v)+(hlTxt?' (시간연차 '+hm(hl)+' 포함)':'');
+    aria+=' 잔업 '+hm(v)+(hlTxt?' (시간연차 '+hm(hl)+' 포함, 근무 '+hm(r1(S.dayHours+v))+')':'');
+    if(hlTxt) titleTxt='근무 '+hm(r1(S.dayHours+v))+' = 실제 근무 '+hm(r1(S.dayHours+v-hl))+' + 시간연차 '+hm(hl);
     if(ov) inner+='<div class="p over">22시 초과</div>';
     else if(mk) inner+='<div class="p dday">'+ESC(mk)+'</div>';
     else if(hlTxt) inner+='<div class="p hl">'+hlTxt+'</div>';
   }else if(hlTxt){
-    /* 근무 기록 없이 시간연차만 있는 날 */
+    /* 근무 기록 없이 시간연차만 있는 날 — 근무는 시간연차만큼으로 본다 */
     cls+=' has';
-    inner+='<div class="v leave">'+hlTxt+'</div>';
-    aria+=' 시간연차 '+hm(hl);
+    inner+='<div class="v leave">'+hlTxt+'</div><div class="p hl">근무 '+planHM(hl)+'</div>';
+    aria+=' 시간연차 '+hm(hl)+' · 근무 '+hm(hl);
+    titleTxt='시간연차 '+hm(hl)+' · 근무 '+hm(hl)+'으로 표시(잔업 계산에는 넣지 않아요)';
   }else if(pm&&selected&&!(rec&&isNum(rec.plan))){
     /* 아직 맞추기 전에 고른 날은 ‘선택’으로 보여 준다 (자동 분배값과 섞이지 않게) */
     inner+='<div class="p sel">선택</div>';
@@ -1342,7 +1362,7 @@ function dayCell(k,d,todayK,plans,limits,marks,manual){
     aria+=' '+marks[k];
   }
   if(selected) inner+='<span class="ck" aria-hidden="true">✓</span>';
-  return '<button class="'+cls+'" data-key="'+k+'" aria-label="'+aria+'"'+(pm?' aria-pressed="'+(selected?'true':'false')+'"':'')+'>'+inner+'</button>';
+  return '<button class="'+cls+'" data-key="'+k+'" aria-label="'+aria+'"'+(titleTxt?' title="'+titleTxt+'"':'')+(pm?' aria-pressed="'+(selected?'true':'false')+'"':'')+'>'+inner+'</button>';
 }
 
 function renderGrid(){
@@ -1464,8 +1484,8 @@ function renderPunch(){
   if(st==='none'){ txt=head+' · 아직 출근 전'; }
   else if(st==='in'){ txt='출근 '+r.in+' · 퇴근을 찍으면 잔업이 계산돼요'; label='퇴근 찍기'; }
   else{
-    var v=dayOt(tk);
-    txt='출근 '+r.in+' · 퇴근 '+r.out+(v!==null?' · 잔업 '+hm(v):'');
+    var v=dayOt(tk), wk=dayWorkOf(tk);
+    txt='출근 '+r.in+' · 퇴근 '+r.out+(wk&&wk.hl>0?' · 근무 '+hm(wk.total):'')+(v!==null?' · 잔업 '+hm(v):'');
     label='수정'; gray=true;
   }
   q('punchTxt').textContent=txt;
@@ -1520,15 +1540,9 @@ function closeSheet(){
   curKey=null;
 }
 function sheetValue(){
-  var r=S.days[curKey]||{};
-  var hl=hourlyLeaveOf(curKey);
-  if(r.leave) return r.leave==='반차'?r1(-(S.dayHours/2)+hl):null;
-  if(r.mode==='ot'&&isNum(r.ot)) return r1(r.ot+hl);
-  if(r.mode==='time'&&r.in&&r.out){
-    var v=otFor(r.in,r.out,exclOf(curKey));
-    return v===null?null:r1(v+hl);
-  }
-  return null;
+  var w=dayWorkOf(curKey);
+  if(!w||w.kind==='hl') return null;
+  return r1(w.total-S.dayHours);
 }
 function paintSheet(){
   var k=curKey, r=S.days[k]||{};
@@ -1543,13 +1557,15 @@ function paintSheet(){
     inT=r.in||S.defaultIn; outT=r.out||defaultOutTime();
     h=(r.leave==='반차')?r1(-(S.dayHours/2)+hl):0;
     calc=(r.leave==='반차')
-      ? ('반차 · 근무 '+hm(S.dayHours/2)+(hl>0?' + 시간연차 '+hm(hl):'')+' = 잔업 <b>'+signedHM(h)+'</b>')
+      ? ('반차 · 근무 <b>'+hm(r1(S.dayHours/2+hl))+'</b> (반차 '+hm(S.dayHours/2)+(hl>0?' + 시간연차 '+hm(hl):'')+') → 잔업 <b>'+signedHM(h)+'</b>')
       : (ESC(r.leave)+' · 근무·잔업 <b>0시간</b>');
   }else if(planMode){
     inT=info.in; h=info.h;
-    var o=outFor(inT,h,excl);
+    var o=outFor(inT,h,excl,hl);
     outT=o.out; h=o.h;
-    calc='<b>'+inT+'</b> + 소정 '+hm(S.dayHours)+' + 점심 '+hm(S.lunch)
+    calc='<b>'+inT+'</b> + 소정 <b>'+hm(r1(Math.max(0,S.dayHours-hl)))+'</b>'
+      +(hl>0?' <i>('+hm(S.dayHours)+' − 시간연차 '+hm(hl)+')</i>':'')
+      +' + 점심 '+hm(S.lunch)
       +(exclMin>0?' + 제외 <b>'+hm(excl)+'</b>':'')
       +' + 계획 <b>'+hm(h)+'</b> = <b>'+outT+' 퇴근</b>';
     if(o.clamped){ warn=true; calc+=' · '+S.workEnd+' 한도라 계획은 '+hm(h)+'까지예요'; }
@@ -1557,18 +1573,21 @@ function paintSheet(){
     var rec=hasWork(k)&&!isOff;
     var directOt=(rec&&r.mode==='ot'&&isNum(r.ot)&&!r.in);
     var pendingOut=(rec&&r.mode==='time'&&r.in&&!r.out);
+    var hlOnly=(!rec&&!r.in&&!r.out&&hl>0);
     inT=r.in||S.defaultIn;
     if(r.out) outT=r.out;
     else if(directOt) outT=outRaw(inT,r.ot);
     else outT='';
     h=sheetValue(); if(h===null) h=0;
     if(pendingOut){
-      calc='출근 <b>'+inT+'</b>'+(hl>0?' · 시간연차 <b>'+hm(hl)+'</b>':'')+(exclMin>0?' · 제외 '+hm(excl):'')+' · 퇴근을 넣으면 잔업이 계산돼요';
+      calc='출근 <b>'+inT+'</b>'+(hl>0?' · 시간연차 <b>'+hm(hl)+'</b>':'')+(exclMin>0?' · 제외 '+hm(excl):'')+' · 퇴근을 넣으면 근무·잔업이 계산돼요';
     }else if(directOt){
       calc=(hl>0)
-        ? ('근무 기준 잔업 <b>'+signedHM(r.ot)+'</b> + 시간연차 <b>'+hm(hl)+'</b> = 잔업 <b>'+signedHM(r1(r.ot+hl))+'</b>')
-        : ('잔업 <b>'+signedHM(h)+'</b>으로 직접 넣은 기록이에요');
+        ? ('직접 넣은 잔업 <b>'+signedHM(r.ot)+'</b> + 시간연차 <b>'+hm(hl)+'</b> → 근무 <b>'+hm(r1(S.dayHours+r.ot+hl))+'</b> → 잔업 <b>'+signedHM(r1(r.ot+hl))+'</b>')
+        : ('잔업 <b>'+signedHM(h)+'</b>으로 직접 넣은 기록이에요 · 근무 <b>'+hm(r1(S.dayHours+h))+'</b>');
       if(exclMin>0) calc+=' · 제외 '+hm(excl)+'은 출퇴근 시각으로 계산할 때만 빠져요';
+    }else if(hlOnly){
+      calc='시간연차 <b>'+hm(hl)+'</b> · 출퇴근 기록이 없어 근무 <b>'+hm(hl)+'</b>으로 표시하고, 잔업 계산에는 넣지 않아요';
     }else{
       var span=spanBetween(inT,outT||defaultOutTime());
       var lunch=(span>=5)?S.lunch:0;
@@ -1577,8 +1596,8 @@ function paintSheet(){
       var tot=r1(net2+hl);
       calc='<b>'+inT+'</b> → <b>'+(outT||defaultOutTime())+'</b> · '+hm(span)+' − 점심 '+hm(lunch)
           +(exclMin>0?' − 제외 '+hm(excl):'')
-          +' = 근무 '+hm(net2)
-          +(hl>0?' + 시간연차 '+hm(hl)+' = '+hm(tot):'')
+          +' = 근무 <b>'+hm(tot)+'</b>'
+          +(hl>0?' <i>(실근무 '+hm(net2)+' + 시간연차 '+hm(hl)+')</i>':'')
           +' → 잔업 <b>'+signedHM(r1(tot-S.dayHours))+'</b>';
     }
     if(outT&&timeToH(outT)!==null&&timeToH(outT)>workEndH()+0.001) warn=true;
@@ -1615,10 +1634,10 @@ function paintSheet(){
   q('calcLine').innerHTML=calc;
   q('calcLine').className='calc'+(warn?' warn':'');
 
-  /* 퇴근 빠른 선택: 출근 + 소정 + 점심 + 제외 + (0 · 1 · 2 · 3.5 · 한도) */
+  /* 퇴근 빠른 선택: 출근 + (소정 − 시간연차) + 점심 + 제외 + (0 · 1 · 2 · 3.5 · 한도) */
   var inH=timeToH(inT); if(inH===null) inH=(timeToH(S.defaultIn)===null?8:timeToH(S.defaultIn));
-  var base=inH+S.dayHours+S.lunch+excl;
-  var cap=Math.max(0,planMode?info.cap:Math.min(S.maxDaily,roomH(inT,excl)));
+  var base=inH+Math.max(0,S.dayHours-(isOff?S.dayHours/2:hl))+S.lunch+excl;
+  var cap=Math.max(0,planMode?info.cap:Math.min(S.maxDaily,roomH(inT,excl,isOff?0:hl)));
   var vals=[0,1,2,Math.min(3.5,cap),cap];
   var seen={},ch='';
   vals.forEach(function(c){
@@ -1651,7 +1670,7 @@ function paintSheet(){
   var hint='';
   if(isOff){
     hint=(r.leave==='반차')
-      ? ('반차는 '+hm(S.dayHours/2)+' 근무로 보고 -'+hm(S.dayHours/2)+'으로 계산해요.')
+      ? ('반차는 반나절('+hm(S.dayHours/2)+') 근무로 보고 '+(hl>0?'시간연차 '+hm(hl)+'까지 더해 ':'')+signedHM(r1(-(S.dayHours/2)+hl))+'으로 계산해요.')
       : (josa(r.leave,'은','는')+' 근무·잔업 0으로 계산하고 이 주 배분에서 빼요.');
   }else if(planMode){
     var rule=weekRuleText(k);
@@ -1659,6 +1678,8 @@ function paintSheet(){
              :'이 날은 잔업일이 아니에요. 필요하면 계획을 직접 넣을 수 있어요.';
   }else if(r.mode==='ot'&&isNum(r.ot)&&!r.in){
     hint='시간으로 직접 넣었어요. 출근·퇴근을 넣으면 그걸로 다시 계산해요. 제외시간은 출퇴근 시각으로 계산할 때만 빼요.';
+  }else if(hl>0&&!r.mode&&!r.in&&!r.out){
+    hint='출퇴근 시각을 넣으면 근무 = 실제 근무 + 시간연차 '+hm(hl)+'로 잡아요. 시간연차만 있으면 근무는 '+hm(hl)+'으로만 보여 주고 잔업에는 넣지 않아요.';
   }else{
     hint='시간연차는 근무 시간에 더해 8시간과 비교해요 · 제외시간은 넣은 시·분 그대로 빼요 · 숫자를 직접 고치면 0.5시간도 돼요.';
   }
@@ -1666,9 +1687,9 @@ function paintSheet(){
 
   /* 안내 문구 */
   var tip='',warn2=false;
-  var room=roomH(inT,excl);
+  var room=roomH(inT,excl,isOff?0:hl);
   if(isOff){
-    tip=(r.leave==='반차')?('반차 · 근무 '+hm(S.dayHours/2)+'. 이 주 배분에서는 빠져요.')
+    tip=(r.leave==='반차')?('반차 · 근무 '+hm(r1(S.dayHours/2+hl))+(hl>0?' (반차 '+hm(S.dayHours/2)+' + 시간연차 '+hm(hl)+')':'')+'. 이 주 배분에서는 빠져요.')
         :(josa(r.leave,'이라','라')+' 근무·잔업 0. 마이너스로 세지 않고 이 주 배분에서도 빼요.');
   }else if(planMode){
     if(h<=0.001) tip='계획 0시간 · 이 날은 계획이 없어요.';
@@ -1733,7 +1754,7 @@ function planSet(h,inT){
   if(!curKey) return;
   var k=curKey, r=S.days[k]||{};
   var inUse=inT||r.planIn||S.defaultIn;
-  var cap=Math.max(0,r1(Math.min(S.maxDaily,roomH(inUse,exclOf(k)))));
+  var cap=Math.max(0,r1(Math.min(S.maxDaily,roomH(inUse,exclOf(k),hourlyLeaveOf(k)))));
   if(!isNum(h)) h=0;
   var cut=false;
   if(h<0){ h=0; cut=true; }
@@ -1806,7 +1827,7 @@ function applyOut(t){
   var h=otFor(inT,t,exclOf(k));
   if(h===null) return;
   if(sheetMode==='plan'&&!r.leave){
-    var cap=Math.max(0,r1(Math.min(S.maxDaily,roomH(inT,exclOf(k)))));
+    var cap=Math.max(0,r1(Math.min(S.maxDaily,roomH(inT,exclOf(k),hourlyLeaveOf(k)))));
     var cut=false,short=false;
     if(h<0){ h=0; short=true; }
     if(h>cap+0.001){ h=cap; cut=true; }
@@ -1817,7 +1838,7 @@ function applyOut(t){
     S.days[k]=r; save(); paintSheet(); renderAll();
     if(short) toast('소정근무보다 짧아 계획 0시간으로 맞췄어요');
     else if(cut) toast('퇴근 '+t+'은 '+S.workEnd+' 한도를 넘어 '+hm(h)+'으로 맞췄어요');
-    else if(rounded) toast('계획은 15분 단위라 퇴근이 '+outFor(inT,h,exclOf(k)).out+'로 맞춰졌어요');
+    else if(rounded) toast('계획은 15분 단위라 퇴근이 '+outFor(inT,h,exclOf(k),hourlyLeaveOf(k)).out+'로 맞춰졌어요');
     return;
   }
   r.mode='time'; r.in=inT; r.out=t;
@@ -1846,7 +1867,7 @@ function toggleMode(){
   if(r.leave||r.mode) return;
   if(sheetMode==='plan'){
     var info=planInfo(k);
-    var o=outFor(info.in,info.h,exclOf(k));
+    var o=outFor(info.in,info.h,exclOf(k),hourlyLeaveOf(k));
     r.mode='time'; r.in=info.in; r.out=o.out;
     delete r.plan; delete r.planIn; delete r.planSrc;
     S.days[k]=r; sheetMode='record';
@@ -2218,6 +2239,7 @@ window.__wc={
   view:function(){return V;},
   hm:hm, signedHM:signedHM, cellHM:cellHM, planHM:planHM,
   dayOt:dayOt,
+  dayWork:dayWorkOf,
   hourlyLeave:hourlyLeaveOf,
   setHourlyLeave:setHourlyLeave,
   excl:function(k){return exclOf(k||curKey||'');},
