@@ -392,6 +392,7 @@
           <input type="number" id="setLunch" inputmode="decimal" step="0.5" min="0" style="width:62px">
         </div>
       </div>
+      <div class="fine">출퇴근 간격이 4시간 미만이면 점심 0분, (소정+점심)보다 짧으면 30분, 그 이상이면 설정한 점심만큼 자동으로 빠져요.</div>
       <div class="frow"><label>기본 출근 시각<small>새 날의 기본값</small></label><input type="time" id="setDefaultIn" step="900"></div>
       <div class="frow"><label>기본 퇴근 시각<small id="setDefaultOutHint">출근 + 소정 + 점심</small></label><input type="time" id="setDefaultOut" step="900"></div>
       <div class="fine">출근·소정근무·점심을 고치면 퇴근 시각이 ‘출근 + 소정 + 점심’으로 따라오고, 퇴근 시각을 직접 고치면 소정근무가 ‘퇴근 − 출근 − 점심’으로 다시 잡혀요.</div>
@@ -729,6 +730,28 @@ function spanH(inS,outS){
 }
 function workStartH(){var v=timeToH(S.workStart);return v===null?6:v;}
 function workEndH(){var v=timeToH(S.workEnd);return v===null?22:v;}
+/* ===== 자동 휴게(점심) =====
+   출퇴근 간격(span)에 따라 자동으로 정해진다.
+   · 설정한 점심이 0이면 언제나 0
+   · span 4시간 미만 → 0
+   · span 4시간 이상 ~ (소정+점심) 미만 → 30분(설정이 30분보다 짧으면 설정값)
+   · span (소정+점심) 이상 → 설정한 점심 그대로 (기본 1시간) */
+function autoLunchFor(span){
+  var L=(isNum(S.lunch)&&S.lunch>0)?S.lunch:0;
+  if(!L) return 0;
+  var full=r1(S.dayHours+L);
+  if(!isNum(span)||span<4) return 0;
+  if(span<full-0.0001) return Math.min(L,0.5);
+  return L;
+}
+/* 실근무 목표 시간에 맞는 휴게 — span(= 근무 + 휴게)이 위 규칙을 만족할 때까지 찾는다 */
+function autoLunchForWork(workH){
+  var w=(isNum(workH)&&workH>0)?workH:0;
+  if(w>=S.dayHours-0.0001) return autoLunchFor(r1(S.dayHours+S.lunch));
+  var L=0;
+  for(var i=0;i<3;i++) L=autoLunchFor(r1(w+L));
+  return L;
+}
 /* 기준 출근시각으로 그날 잔업이 가능한 최대 시간
    시간연차(hlH)를 쓰면 그 시간만큼 소정근무가 줄어 잔업 가능 시간이 그만큼 늘어난다 */
 function roomH(inTime,exclH,hlH){
@@ -737,7 +760,8 @@ function roomH(inTime,exclH,hlH){
   if(inH===null) inH=7.5;
   var ex=(isNum(exclH)&&exclH>0)?exclH:0;
   var hl=(isNum(hlH)&&hlH>0)?Math.min(S.dayHours,hlH):0;
-  var otStart=inH+Math.max(0,S.dayHours-hl)+S.lunch+ex;
+  var work=r1(Math.max(0,S.dayHours-hl));
+  var otStart=inH+work+autoLunchForWork(work)+ex;
   return Math.max(0,r1(workEndH()-otStart));
 }
 function dayCap(inTime,exclH,hlH){
@@ -759,7 +783,8 @@ function outFor(inT,h,exclH,hlH){
   var inH=timeToH(inT);
   if(inH===null) inH=(timeToH(S.defaultIn)===null?8:timeToH(S.defaultIn));
   var hl=(isNum(hlH)&&hlH>0)?Math.min(S.dayHours,hlH):0;
-  var base=inH+Math.max(0,S.dayHours-hl)+S.lunch+((isNum(exclH)&&exclH>0)?exclH:0);
+  var work=r1(Math.max(0,S.dayHours-hl));
+  var base=inH+work+autoLunchForWork(work)+((isNum(exclH)&&exclH>0)?exclH:0);
   var hh=isNum(h)?h:0;
   var raw=base+hh, out=raw, clamped=false;
   if(raw>workEndH()+0.001){ out=workEndH(); clamped=true; hh=r1(workEndH()-base); if(hh<0) hh=0; }
@@ -768,15 +793,16 @@ function outFor(inT,h,exclH,hlH){
 function outRaw(inT,h){
   var inH=timeToH(inT);
   if(inH===null) inH=(timeToH(S.defaultIn)===null?8:timeToH(S.defaultIn));
-  return hhmm(inH+S.dayHours+S.lunch+(isNum(h)?h:0));
+  var work=r1(S.dayHours+(isNum(h)?h:0));       /* 그날 실근무 목표 */
+  return hhmm(inH+work+autoLunchForWork(work));
 }
-/* 출근·퇴근 → 잔업 (역산). 점심은 5시간 이상 근무했을 때만 뺀다. 제외시간은 분 그대로 뺀다 */
+/* 출근·퇴근 → 잔업 (역산). 점심은 자동 휴게 규칙(4시간 미만 0분 · 8시간 기준 미만 30분 · 그 이상 설정값)대로 뺀다. 제외시간은 분 그대로 뺀다 */
 function otFor(inT,outT,exclH){
   var ih=timeToH(inT),oh=timeToH(outT);
   if(ih===null||oh===null) return null;
   if(oh<ih) oh+=24;
   var span=r1(oh-ih);
-  var net=r1(span-(span>=5?S.lunch:0));
+  var net=r1(span-autoLunchFor(span));
   if(isNum(exclH)&&exclH>0) net=r1(net-exclH);
   return r1(net-S.dayHours);
 }
@@ -818,7 +844,8 @@ function capForDay(k){
   if(r.leave==='반차'){
     var inH=timeToH(planInOf(k));
     if(inH===null) inH=(timeToH(S.defaultIn)===null?8:timeToH(S.defaultIn));
-    return Math.max(0,r1(Math.min(S.maxDaily,workEndH()-(inH+S.dayHours/2+S.lunch+exclOf(k)))));
+    var w2=r1(S.dayHours/2);
+    return Math.max(0,r1(Math.min(S.maxDaily,workEndH()-(inH+w2+autoLunchForWork(w2)+exclOf(k)))));
   }
   return planCap(k);
 }
@@ -965,7 +992,7 @@ function dayWorkOf(k){
   if(r.mode==='ot'&&isNum(r.ot)) return {real:r1(S.dayHours+r.ot), hl:hl, total:r1(S.dayHours+r.ot+hl), kind:'ot'};
   if(r.mode==='time'&&r.in&&r.out){
     var span=spanH(r.in,r.out);
-    var net=span-(span>=5?S.lunch:0);   // 4시간 근무면 점심을 빼지 않는다
+    var net=span-autoLunchFor(span);    // 4시간 미만은 0분 · 8시간 기준 미만은 30분 · 그 이상 설정한 점심
     var ex=exclOf(k);
     if(ex>0) net=r1(net-ex);            // 제외시간(시·분 그대로)
     var real=r1(net);
@@ -1002,7 +1029,8 @@ function overWindow(k){
   if(r.mode==='ot'&&isNum(r.ot)){
     var inH2=timeToH(S.defaultIn);
     if(inH2===null) return false;
-    return inH2+Math.max(0,S.dayHours-hourlyLeaveOf(k))+S.lunch+r.ot>workEndH()+0.001;
+    var w3=r1(Math.max(0,S.dayHours-hourlyLeaveOf(k)));
+    return inH2+w3+autoLunchForWork(w3)+r.ot>workEndH()+0.001;
   }
   return false;
 }
@@ -1240,7 +1268,8 @@ function dayLabel(k){
 function outTimeFor(planH,inTime){
   var inH=timeToH(inTime||S.defaultIn);
   if(inH===null) inH=7.5;
-  return hhmm(inH+S.dayHours+S.lunch+planH);
+  var work=r1(S.dayHours+planH);
+  return hhmm(inH+work+autoLunchForWork(work));
 }
 
 /* ================= 화면 ================= */
@@ -1568,7 +1597,7 @@ function paintSheet(){
     outT=o.out; h=o.h;
     calc='<b>'+inT+'</b> + 소정 <b>'+hm(r1(Math.max(0,S.dayHours-hl)))+'</b>'
       +(hl>0?' <i>('+hm(S.dayHours)+' − 시간연차 '+hm(hl)+')</i>':'')
-      +' + 점심 '+hm(S.lunch)
+      +' + 점심 '+hm(autoLunchForWork(r1(Math.max(0,S.dayHours-hl))))
       +(exclMin>0?' + 제외 <b>'+hm(excl)+'</b>':'')
       +' + 계획 <b>'+hm(h)+'</b> = <b>'+outT+' 퇴근</b>';
     if(o.clamped){ warn=true; calc+=' · '+S.workEnd+' 한도라 계획은 '+hm(h)+'까지예요'; }
@@ -1593,11 +1622,11 @@ function paintSheet(){
       calc='시간연차 <b>'+hm(hl)+'</b> · 출퇴근 기록이 없어 근무 <b>'+hm(hl)+'</b>으로 표시하고, 잔업 계산에는 넣지 않아요';
     }else{
       var span=spanBetween(inT,outT||defaultOutTime());
-      var lunch=(span>=5)?S.lunch:0;
+      var lunch=autoLunchFor(span);
       var net=r1(span-lunch);
       var net2=(exclMin>0)?r1(net-excl):net;
       var tot=r1(net2+hl);
-      calc='<b>'+inT+'</b> → <b>'+(outT||defaultOutTime())+'</b> · '+hm(span)+' − 점심 '+hm(lunch)
+      calc='<b>'+inT+'</b> → <b>'+(outT||defaultOutTime())+'</b> · '+hm(span)+(lunch>0?' − 점심 '+hm(lunch):'')
           +(exclMin>0?' − 제외 '+hm(excl):'')
           +' = 근무 <b>'+hm(tot)+'</b>'
           +(hl>0?' <i>(실근무 '+hm(net2)+' + 시간연차 '+hm(hl)+')</i>':'')
@@ -1639,7 +1668,8 @@ function paintSheet(){
 
   /* 퇴근 빠른 선택: 출근 + (소정 − 시간연차) + 점심 + 제외 + (0 · 1 · 2 · 3.5 · 한도) */
   var inH=timeToH(inT); if(inH===null) inH=(timeToH(S.defaultIn)===null?8:timeToH(S.defaultIn));
-  var base=inH+Math.max(0,S.dayHours-(isOff?S.dayHours/2:hl))+S.lunch+excl;
+  var chipWork=r1(Math.max(0,S.dayHours-(isOff?S.dayHours/2:hl)));
+  var base=inH+chipWork+autoLunchForWork(chipWork)+excl;
   var cap=Math.max(0,planMode?info.cap:Math.min(S.maxDaily,roomH(inT,excl,isOff?0:hl)));
   var vals=[0,1,2,Math.min(3.5,cap),cap];
   var seen={},ch='';
@@ -2131,7 +2161,7 @@ function bind(){
   q('setDefaultOut').addEventListener('change',function(){
     if(!/^\d{2}:\d{2}$/.test(this.value)) return;
     var span=spanH(S.defaultIn,this.value);
-    var dh=r1(span-S.lunch);
+    var dh=r1(span-autoLunchFor(span));
     if(dh<1) dh=1;
     S.dayHours=dh; syncDefaultOut(); save(); renderAll(); renderSettings();
   });
