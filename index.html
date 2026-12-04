@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<!-- build 2026-12-04: 시간연차를 당일 근무시간에 합산해 표시(dayWorkOf) -->
+<!-- build 2026-12-04: 출근한 날의 보건휴가를 유급 1일(8시간)로 근무에 합산 -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -986,9 +986,26 @@ function exclMinutesOf(k){
 }
 /* 제외시간(시간 단위, 소수) */
 function exclOf(k){ return r1(exclMinutesOf(k)/60); }
+/* 그날 실제로 출근해 일한 시간(점심·제외시간 차감). 출근 기록이 없으면 null
+   보건휴가를 함께 쓴 날에도 이 값을 실제 근무로 쓴다 */
+function attendedWorkOf(k){
+  var r=S.days[k];
+  if(!r) return null;
+  if(r.mode==='ot'&&isNum(r.ot)) return {real:r1(S.dayHours+r.ot), kind:'ot'};
+  if(r.mode==='time'&&r.in&&r.out){
+    var span=spanH(r.in,r.out);
+    var net=span-autoLunchFor(span);    // 4시간 미만은 0분 · 8시간 기준 미만은 30분 · 그 이상 설정한 점심
+    var ex=exclOf(k);
+    if(ex>0) net=r1(net-ex);            // 제외시간(시·분 그대로)
+    return {real:r1(net), kind:'time'};
+  }
+  return null;
+}
+/* 보건휴가 — 출근한 날에도 쓸 수 있는 유급 1일. 출근 기록이 있으면 소정근무(8시간)를 근무에 더한다 */
+function healthLeaveOn(k){ var r=S.days[k]; return !!(r&&r.leave==='보건휴가'); }
 /* 그날의 근무시간 — 한 곳에서만 계산해 화면(근무·잔업)과 합계가 서로 다른 값을 보이지 않게 한다.
-   인정 근무 = 실제 근무(점심·제외시간 차감) + 시간연차
-   돌려주는 값 {real:실근무, hl:시간연차, total:근무 합계, kind:'time'|'ot'|'half'|'hl'}
+   인정 근무 = 실제 근무(점심·제외시간 차감) + 보건휴가(출근한 날만) + 시간연차
+   돌려주는 값 {real:실근무, hl:시간연차, leave:보건휴가 시간, total:근무 합계, kind:'time'|'ot'|'half'|'hl'}
    근무 기록이 없는 날은 null */
 function dayWorkOf(k){
   var r=S.days[k];
@@ -996,17 +1013,16 @@ function dayWorkOf(k){
   var hl=hourlyLeaveOf(k);
   if(r.leave){
     if(r.leave==='반차') return {real:r1(S.dayHours/2), hl:hl, total:r1(S.dayHours/2+hl), kind:'half'};
-    return null;                                          // 연차·휴무·공휴일·보건휴가는 근무 0
+    if(r.leave==='보건휴가'){
+      var ha=attendedWorkOf(k);
+      if(!ha) return null;                /* 출근 기록이 없으면 기존처럼 쉬는 날(근무 0) */
+      var hd=r1(S.dayHours);              /* 보건휴가 유급 1일 */
+      return {real:ha.real, hl:hl, leave:hd, total:r1(ha.real+hd+hl), kind:ha.kind};
+    }
+    return null;                          /* 연차·휴무·공휴일은 근무 0 */
   }
-  if(r.mode==='ot'&&isNum(r.ot)) return {real:r1(S.dayHours+r.ot), hl:hl, total:r1(S.dayHours+r.ot+hl), kind:'ot'};
-  if(r.mode==='time'&&r.in&&r.out){
-    var span=spanH(r.in,r.out);
-    var net=span-autoLunchFor(span);    // 4시간 미만은 0분 · 8시간 기준 미만은 30분 · 그 이상 설정한 점심
-    var ex=exclOf(k);
-    if(ex>0) net=r1(net-ex);            // 제외시간(시·분 그대로)
-    var real=r1(net);
-    return {real:real, hl:hl, total:r1(real+hl), kind:'time'};
-  }
+  var a=attendedWorkOf(k);
+  if(a) return {real:a.real, hl:hl, total:r1(a.real+hl), kind:a.kind};
   /* 출퇴근 시각 없이 시간연차만 넣은 날: 근무는 시간연차만큼으로 본다 */
   if(hl>0) return {real:0, hl:hl, total:hl, kind:'hl'};
   return null;
@@ -1021,14 +1037,14 @@ function dayOt(k){
 }
 function isOtDay(k,d){
   var r=S.days[k];
-  if(r&&r.leave) return false;
+  if(r&&r.leave&&r.leave!=='보건휴가') return false;
   if(r&&typeof r.otDay==='boolean') return r.otDay;
   return S.otWeekdays.indexOf(d.getDay())>=0;
 }
 /* 기록된 시각이 근무 가능 시간대를 넘었는지 */
 function overWindow(k){
   var r=S.days[k];
-  if(!r||r.leave) return false;
+  if(!r||(r.leave&&r.leave!=='보건휴가')) return false;
   if(r.mode==='time'&&r.in&&r.out){
     var inH=timeToH(r.in),outH=timeToH(r.out);
     if(inH===null||outH===null) return false;
@@ -1350,10 +1366,20 @@ function dayCell(k,d,todayK,plans,limits,marks,manual){
     aria+=' 스티커 '+em.length+'개';
   }
   inner+='<div class="n">'+d.getDate()+'</div>';
-  if(rec&&rec.leave&&rec.leave!=='반차'){
+  var healthW=(rec&&rec.leave==='보건휴가')?dayWorkOf(k):null;
+  if(healthW){
+    /* 출근한 날 + 보건휴가: 잔업(=실제 근무)과 보휴 +8h를 함께 보여 준다 */
+    var hcls=v>0?'pos':(v<0?'neg':'zero');
+    cls+=' has';
+    inner+='<div class="v '+hcls+'">'+cellHM(v)+(hlTxt?'<i class="hl">'+hlTxt+'</i>':'')+'</div>';
+    inner+='<div class="p hl">보휴 +'+num(S.dayHours)+'h</div>';
+    aria+=' 보건휴가 +'+hm(S.dayHours)+' · 실제 근무 '+hm(healthW.real)+(hl>0?' + 시간연차 '+hm(hl):'')+' = 근무 '+hm(healthW.total)+' · 잔업 '+signedHM(v);
+    titleTxt='근무 '+hm(healthW.total)+' = 실제 근무 '+hm(healthW.real)+' + 보건휴가 '+hm(S.dayHours)+(hl>0?' + 시간연차 '+hm(hl):'');
+  }else if(rec&&rec.leave&&rec.leave!=='반차'){
     cls+=' has';
     inner+='<div class="v leave'+(rec.leave.length>3?' long':'')+'">'+rec.leave+'</div>';
     if(hlTxt) inner+='<div class="p hl">'+hlTxt+'</div>';
+    else if(rec.leave==='보건휴가'&&rec.in) inner+='<div class="p">출근 '+rec.in+'</div>';
     aria+=' '+rec.leave+(hlTxt?' 시간연차 '+hm(hl):'');
   }else if(rec&&rec.leave==='반차'){
     cls+=' has';
@@ -1526,7 +1552,7 @@ function renderPunch(){
   else if(st==='in'){ txt='출근 '+r.in+' · 퇴근을 찍으면 잔업이 계산돼요'; label='퇴근 찍기'; }
   else{
     var v=dayOt(tk), wk=dayWorkOf(tk);
-    txt='출근 '+r.in+' · 퇴근 '+r.out+(wk&&wk.hl>0?' · 근무 '+hm(wk.total):'')+(v!==null?' · 잔업 '+hm(v):'');
+    txt='출근 '+r.in+' · 퇴근 '+r.out+(wk&&(wk.hl>0||(wk.leave||0)>0)?' · 근무 '+hm(wk.total):'')+(v!==null?' · 잔업 '+signedHM(v):'');
     label='수정'; gray=true;
   }
   q('punchTxt').textContent=txt;
@@ -1544,10 +1570,11 @@ function punch(){
   }
   var snap=JSON.stringify(r);
   if(st==='none'){
-    delete r.leave; delete r.ot;
+    if(r.leave!=='보건휴가') delete r.leave;   /* 보건받가는 출근해도 그대로 둔다 */
+    delete r.ot;
     r.mode='time'; r.in=now; delete r.out;
   }else{
-    delete r.leave;
+    if(r.leave!=='보건휴가') delete r.leave;
     r.mode='time'; r.out=now;
   }
   S.days[tk]=r; save(); renderAll();
@@ -1587,8 +1614,9 @@ function sheetValue(){
 }
 function paintSheet(){
   var k=curKey, r=S.days[k]||{};
-  var isOff=!!r.leave;
-  var planMode=(sheetMode==='plan'&&!isOff);
+  var isHealth=(r.leave==='보건휴가');
+  var isOff=!!r.leave&&!isHealth;   /* 보건휴가는 출근한 날에도 쓰므로 근무 칸을 닫지 않는다 */
+  var planMode=(sheetMode==='plan'&&!r.leave);
   var info=planInfo(k);
   var hl=hourlyLeaveOf(k);
   var exclMin=exclMinutesOf(k), excl=exclOf(k);
@@ -1600,6 +1628,33 @@ function paintSheet(){
     calc=(r.leave==='반차')
       ? ('반차 · 근무 <b>'+hm(r1(S.dayHours/2+hl))+'</b> (반차 '+hm(S.dayHours/2)+(hl>0?' + 시간연차 '+hm(hl):'')+') → 잔업 <b>'+signedHM(h)+'</b>')
       : (ESC(r.leave)+' · 근무·잔업 <b>0시간</b>');
+  }else if(isHealth){
+    /* 출근한 날 + 보건휴가 — 실제 근무에 유급 1일(소정근무)을 더한다 */
+    inT=r.in||S.defaultIn;
+    outT=r.out||'';
+    var hAtt=attendedWorkOf(k), hW=dayWorkOf(k);
+    h=sheetValue(); if(h===null) h=0;
+    if(r.mode==='ot'&&isNum(r.ot)&&!r.in&&hW){
+      calc='직접 넣은 근무 <b>'+hm(r1(S.dayHours+r.ot))+'</b> + 보건휴가 <b>'+hm(hW.leave)+'</b>'
+        +(hl>0?' + 시간연차 <b>'+hm(hl)+'</b>':'')
+        +' = 근무 <b>'+hm(hW.total)+'</b> → 잔업 <b>'+signedHM(r1(hW.total-S.dayHours))+'</b>';
+    }else if(hAtt&&hW&&outT){
+      var hSpan=spanBetween(inT,outT), hLunch=autoLunchFor(hSpan);
+      calc='<b>'+inT+'</b> → <b>'+outT+'</b> · '+hm(hSpan)
+        +(hLunch>0?' − 점심 '+hm(hLunch):'')
+        +(exclMin>0?' − 제외 '+hm(excl):'')
+        +' = 실제 근무 <b>'+hm(hAtt.real)+'</b>'
+        +' + 보건휴가 <b>'+hm(hW.leave)+'</b>'
+        +(hl>0?' + 시간연차 <b>'+hm(hl)+'</b>':'')
+        +' = 근무 <b>'+hm(hW.total)+'</b> → 잔업 <b>'+signedHM(r1(hW.total-S.dayHours))+'</b>';
+      if(timeToH(outT)!==null&&timeToH(outT)>workEndH()+0.001) warn=true;
+    }else if(r.mode==='time'&&r.in&&!r.out){
+      calc='출근 <b>'+inT+'</b>'+(hl>0?' · 시간연차 <b>'+hm(hl)+'</b>':'')+(exclMin>0?' · 제외 '+hm(excl):'')
+        +' · 퇴근 시각을 넣으면 실제 근무 + 보건휴가 '+hm(S.dayHours)+'으로 계산해요';
+    }else{
+      calc='출근 기록이 없어 보건휴가 <b>'+hm(S.dayHours)+'</b>만으로 근무·잔업 <b>0시간</b>'
+        +(hl>0?' <i>(시간연차 '+hm(hl)+'는 출근 기록이 있을 때 함께 더해요)</i>':'');
+    }
   }else if(planMode){
     inT=info.in; h=info.h;
     var o=outFor(inT,h,excl,hl);
@@ -1680,6 +1735,7 @@ function paintSheet(){
   var chipWork=r1(Math.max(0,S.dayHours-(isOff?S.dayHours/2:hl)));
   var cap=Math.max(0,planMode?info.cap:Math.min(S.maxDaily,roomH(inT,excl,isOff?0:hl)));
   var vals=[0,1,2,Math.min(3.5,cap),cap];
+  if(isHealth){ chipWork=0; vals=[2,4,6,S.dayHours]; }   /* 보건휴가 날은 실제로 일한 시간으로 퇴근을 골리다 */
   var seen={},ch='';
   vals.forEach(function(c){
     var add=(Math.abs(c-cap)<0.0001)?c:Math.round(c*4)/4;   /* 한도 칸은 제외시간 때문에 생긴 분까지 그대로 */
@@ -1698,11 +1754,12 @@ function paintSheet(){
   var ls=q('leaveChips').querySelectorAll('button');
   for(var j=0;j<ls.length;j++) ls[j].classList.toggle('sel',!!r.leave&&ls[j].getAttribute('data-leave')===r.leave);
   q('workFields').classList.toggle('off',isOff);
-  q('workBackWrap').style.display=isOff?'flex':'none';
+  q('workBackWrap').style.display=(isOff||isHealth)?'flex':'none';
+  q('workBack').textContent=isHealth?'보건휴가 빼기':'근무로 되돌리기';
 
   /* 계획 / 기록 */
   var mp=q('modePill');
-  var canMode=!(isOff||r.mode);
+  var canMode=!(r.leave||r.mode);
   mp.style.display=canMode?'':'none';
   mp.textContent=planMode?'계획':'기록';
   mp.className='mode'+(planMode?' plan':'');
@@ -1713,6 +1770,8 @@ function paintSheet(){
     hint=(r.leave==='반차')
       ? ('반차는 반나절('+hm(S.dayHours/2)+') 근무로 보고 '+(hl>0?'시간연차 '+hm(hl)+'까지 더해 ':'')+signedHM(r1(-(S.dayHours/2)+hl))+'으로 계산해요.')
       : (josa(r.leave,'은','는')+' 근무·잔업 0으로 계산하고 이 주 배분에서 빼요.');
+  }else if(isHealth){
+    hint='보건휴가는 출근한 날에도 쓸 수 있어요. 실제 근무에 보건휴가 '+hm(S.dayHours)+'을 더하고, 소정근무를 넘는 만큼은 잔업으로 계산해요 · 연차에서는 차감하지 않아요.';
   }else if(planMode){
     var rule=weekRuleText(k);
     hint=rule?('이번 주 목표 '+hm(rule.target)+' ÷ 잔업일 '+rule.days+'일 · 15분 단위로 고르게 나눠요.')
@@ -1732,6 +1791,15 @@ function paintSheet(){
   if(isOff){
     tip=(r.leave==='반차')?('반차 · 근무 '+hm(r1(S.dayHours/2+hl))+(hl>0?' (반차 '+hm(S.dayHours/2)+' + 시간연차 '+hm(hl)+')':'')+'. 이 주 배분에서는 빠져요.')
         :(josa(r.leave,'이라','라')+' 근무·잔업 0. 마이너스로 세지 않고 이 주 배분에서도 빼요.');
+  }else if(isHealth){
+    var hw2=dayWorkOf(k);
+    if(hw2){
+      tip='보건휴가 '+hm(hw2.leave)+' + 실제 근무 '+hm(hw2.real)+(hw2.hl>0?' + 시간연차 '+hm(hw2.hl):'')+' = 근무 '+hm(hw2.total)+' · 잔업 '+signedHM(r1(hw2.total-S.dayHours))+'. 보건휴가는 연차에서 차감하지 않아요.';
+      var hOutH=timeToH(outT);
+      if(hOutH!==null&&hOutH>workEndH()+0.001){ tip='퇴근이 '+S.workEnd+'을 넘어요. 근무 가능 시간은 '+S.workStart+'~'+S.workEnd+'예요.'; warn2=true; }
+    }else{
+      tip='출근 기록이 없어 이 날은 근무·잔업 0. 출근·퇴근 시각을 넣으면 실제 근무 + 보건휴가 '+hm(S.dayHours)+'으로 계산해요.';
+    }
   }else if(planMode){
     if(h<=0.001) tip='계획 0시간 · 이 날은 계획이 없어요.';
     else if(info.manual) tip='손으로 정한 계획이에요. 자동 배분에서 빼고 나머지 날에 다시 나눠요.';
@@ -1763,7 +1831,7 @@ function paintSheet(){
 
   /* 쉬는 날로 바뀌면 그 날 계획을 옮길 곳 고르기 */
   var mv=q('moveBox');
-  if(isOff&&isNum(r.moveH)&&r.moveH>0.001){
+  if((isOff||isHealth)&&isNum(r.moveH)&&r.moveH>0.001){
     mv.style.display='';
     q('moveQ').textContent='이 날 '+hm(r.moveH)+'을 어디로 옮길까요?';
     var dd0=parseKey(k), ms0=weekModel(dd0.getFullYear(),dd0.getMonth()), wk0=null, tk0=todayKey();
@@ -1809,10 +1877,21 @@ function recordSetH(h){
   if(!curKey) return;
   var k=curKey, r=S.days[k]||{};
   if(!isNum(h)) h=0;
+  var inT=q('inTime').value||S.defaultIn;
+  if(r.leave==='보건휴가'){
+    /* 보건휴가 날의 잔업 칸 = 실제로 일한 시간 + 시간연차 → 그만큼 일한 퇴근 시각을 만든다 */
+    var hReal=r1(Math.max(0,h-hourlyLeaveOf(k)));
+    if(hReal>12) hReal=12;
+    var inH0=timeToH(inT); if(inH0===null) inH0=workStartH();
+    var rawOut=workOutH(inH0,hReal,exclOf(k));
+    if(rawOut>workEndH()+0.001) rawOut=workEndH();
+    r.mode='time'; r.in=inT; r.out=hhmm(rawOut);
+    delete r.ot;
+    S.days[k]=r; save(); paintSheet(); renderAll(); return;
+  }
   var base=r1(h-hourlyLeaveOf(k));   /* 화면의 잔업은 시간연차를 포함 → 근무 기준으로 돌린다 */
   if(base>12) base=12;
   if(base<-S.dayHours) base=-S.dayHours;
-  var inT=q('inTime').value||S.defaultIn;
   var o=outFor(inT,base,exclOf(k));
   delete r.leave; delete r.ot;
   r.mode='time'; r.in=inT; r.out=o.out;
@@ -1855,6 +1934,15 @@ function applyIn(t){
   if(sheetMode==='plan'&&!r.leave){ planSet(planInfo(k).h,t); return; }
   var h=sheetValue(); if(h===null) h=0;
   var keepOut=(r.mode==='time'&&r.in&&!r.out);
+  if(r.leave==='보건휴가'){
+    /* 보건휴가는 출근 시각을 고쳐도 그대로 둔다. 출근만 넣은 상태에서는 퇴근을 비워 둔다 */
+    var hRealI=r1(Math.max(0,h-hourlyLeaveOf(k)));
+    var inHI=timeToH(t); if(inHI===null) inHI=workStartH();
+    r.mode='time'; r.in=t; delete r.ot;
+    if(keepOut||!r.out) delete r.out;
+    else r.out=hhmm(workOutH(inHI,hRealI,exclOf(k)));
+    S.days[k]=r; save(); paintSheet(); renderAll(); return;
+  }
   var o=outFor(t,r1(h-hourlyLeaveOf(k)),exclOf(k));
   r.mode='time'; r.in=t;
   if(keepOut) delete r.out; else r.out=o.out;
@@ -1883,7 +1971,8 @@ function applyOut(t){
     return;
   }
   r.mode='time'; r.in=inT; r.out=t;
-  delete r.leave; delete r.ot;
+  if(r.leave!=='보건휴가') delete r.leave;
+  delete r.ot;
   S.days[k]=r; save(); paintSheet(); renderAll();
 }
 function bump(delta){
@@ -1920,6 +2009,26 @@ function toggleMode(){
 function setLeave(type){
   if(!curKey) return;
   var k=curKey, r=S.days[k]||{};
+  if(type==='보건휴가'){
+    /* 보건휴가는 출근한 날에도 쓰는 유급 휴가 — 출퇴근 기록·제외시간·시간연차는 그대로 남긴다 */
+    if(r.leave!=='보건휴가'){
+      var manH=manualPlan(k);
+      if(!(r.in||r.out)){                        /* 아직 출근 기록이 없을 때만 계획을 옮길 곳을 둔다 */
+        var beforeH=(manH!==null)?manH:r1(baseShare(k)||0);
+        delete r.moveH; delete r.movedTo;
+        if(beforeH>0.001) r.moveH=r1(beforeH);
+      }
+      delete r.plan; delete r.planIn; delete r.planSrc;
+    }
+    r.leave='보건휴가';
+    delete r.movedTo;
+    S.days[k]=r; sheetMode='record';
+    save(); paintSheet(); renderAll();
+    return;
+  }
+  if(r.leave==='보건휴가'&&(r.mode||r.ot!==undefined||r.in||r.out)){
+    if(!confirm('이 날 출퇴근 기록도 지우고 '+type+'로 바꿀까요?')){ paintSheet(); return; }
+  }
   if(!r.leave&&(r.mode||isNum(r.ot))){
     if(!confirm('이 날 실제 기록을 지우고 쉬는 날로 바꿀까요?')){ paintSheet(); return; }
   }
@@ -2241,8 +2350,14 @@ function applyUrl(){
   var lv=qs.get('leave');
   var hlv=qs.get('hl');
   if(lv){
-    r.leave=LEAVE_TYPES.indexOf(lv)>=0?lv:'연차';
-    delete r.mode; delete r.ot; delete r.in; delete r.out; delete r.plan; delete r.planIn; delete r.hourlyLeave;
+    var rl=LEAVE_TYPES.indexOf(lv)>=0?lv:'연차';
+    r.leave=rl;
+    if(rl==='보건휴가'&&qs.get('in')&&qs.get('out')){
+      /* 보건휴가는 출근한 날에도 함께 쓴다 */
+      r.mode='time'; r.in=qs.get('in'); r.out=qs.get('out'); delete r.ot;
+    }else{
+      delete r.mode; delete r.ot; delete r.in; delete r.out; delete r.plan; delete r.planIn; delete r.hourlyLeave;
+    }
   }else if(hlv!==null&&hlv!==''){
     var hn=Number(hlv);
     if(!isFinite(hn)||hn<0) return false;
